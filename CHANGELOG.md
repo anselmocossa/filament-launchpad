@@ -2,6 +2,14 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.17.0] - 2026-12-01
+
+### Added
+- The ☰ menu of every space (in the sub-navigation bar and in the topbar navigation) takes its icon from the
+  `launchpad::spaces-menu` icon alias, so a panel or a theme can swap it with `FilamentIcon::register()`.
+  `heroicon-o-bars-3` stays the default.
+- The ☰ of the sub-navigation bar carries the `fi-launchpad-bar-menu` class, for themes.
+
 ## [1.16.3] - 2026-11-14
 
 ### Fixed

@@ -355,6 +355,12 @@ The topbar navigation collapses on its own: spaces that don't fit beside the log
 }
 ```
 
+The ☰ menu takes its icon from the `launchpad::spaces-menu` alias, so a panel or a theme can swap it:
+
+```php
+FilamentIcon::register(['launchpad::spaces-menu' => 'heroicon-o-bars-3-bottom-left']);
+```
+
 ### Personal bookmarks ("Save to Home")
 
 Let users pin any page of the panel to their own home — Fiori's "Save as Tile":

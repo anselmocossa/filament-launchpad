@@ -34,7 +34,7 @@
                  item markup — same <li class="fi-topbar-item"> + <button
                  class="fi-topbar-item-btn"> structure and the same generate_icon_html()
                  helper — so it lines up visually with the sub-nav, icon-only, no label. --}}
-            <li class="fi-topbar-item" x-ref="hamburger" style="flex:0 0 auto">
+            <li class="fi-topbar-item fi-launchpad-bar-menu" x-ref="hamburger" style="flex:0 0 auto">
                 <x-filament::dropdown
                     placement="bottom-start"
                     teleport
@@ -45,7 +45,7 @@
                             class="fi-topbar-item-btn"
                             aria-label="{{ __('launchpad::launchpad.nav.todos_os_spaces') }}"
                         >
-                            {{ \Filament\Support\generate_icon_html('heroicon-o-bars-3', attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['fi-topbar-item-icon'])) }}
+                            {{ \Filament\Support\generate_icon_html('heroicon-o-bars-3', alias: 'launchpad::spaces-menu', attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['fi-topbar-item-icon'])) }}
                         </button>
                     </x-slot>
 

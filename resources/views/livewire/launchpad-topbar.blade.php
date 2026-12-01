@@ -26,7 +26,7 @@
                     class="fi-topbar-item-btn"
                     aria-label="{{ __('launchpad::launchpad.nav.todos_os_spaces') }}"
                 >
-                    {{ \Filament\Support\generate_icon_html('heroicon-o-bars-3', attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['fi-topbar-item-icon'])) }}
+                    {{ \Filament\Support\generate_icon_html('heroicon-o-bars-3', alias: 'launchpad::spaces-menu', attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['fi-topbar-item-icon'])) }}
                 </button>
             </x-slot>
 

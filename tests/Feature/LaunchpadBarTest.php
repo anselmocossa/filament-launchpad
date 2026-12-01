@@ -2,6 +2,7 @@
 
 use Filament\Launchpad\LaunchpadPlugin;
 use Filament\Launchpad\Livewire\LaunchpadBar;
+use Filament\Support\Facades\FilamentIcon;
 use Livewire\Livewire;
 
 it('mounts with the first configured space and its first page active, rendering the space labels', function () {
@@ -105,7 +106,7 @@ it('collapses topbar spaces that do not fit into a "Mais" dropdown', function ()
         ->assertSeeHtml('flex:1 1 0%;min-width:0;flex-wrap:nowrap;overflow:hidden')
         // …each space is measurable and can be hidden…
         ->assertSeeHtml('data-space-id=')
-        ->assertSeeHtml("hidden.includes(")
+        ->assertSeeHtml('hidden.includes(')
         // …and the hidden ones move to "Mais", shown only when something overflows.
         ->assertSeeHtml('x-ref="more"')
         ->assertSeeHtml('x-show="hidden.length > 0"')
@@ -169,4 +170,16 @@ it('keeps space and page in the URL for anywhere that is not the default', funct
     Livewire::test(LaunchpadBar::class)
         ->call('selectPage', 'ponto-de-venda', 'vendas')
         ->assertRedirect(url('/?space=ponto-de-venda&page=vendas'));
+});
+
+it('draws the spaces menu with the icon a panel or theme registers for launchpad::spaces-menu', function () {
+    Livewire::test(LaunchpadBar::class)
+        ->assertSeeHtml('class="fi-topbar-item fi-launchpad-bar-menu"')
+        ->assertSeeHtml('d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"');
+
+    FilamentIcon::register(['launchpad::spaces-menu' => 'heroicon-o-bars-3-bottom-left']);
+
+    Livewire::test(LaunchpadBar::class)
+        ->assertSeeHtml('d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"')
+        ->assertDontSeeHtml('d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"');
 });
