@@ -10,6 +10,8 @@ use Filament\Launchpad\Filament\Resources\Concerns\HasCardForm;
 use Filament\Launchpad\Filament\Resources\Concerns\HasLaunchpadIconOptions;
 use Filament\Launchpad\Filament\Resources\Concerns\ScopesToLaunchpadTenant;
 use Filament\Launchpad\Models\Card;
+use Filament\Launchpad\Models\Section;
+use Filament\Launchpad\Support\LaunchpadPanel;
 use Filament\Launchpad\Support\LaunchpadUrl;
 use Filament\Launchpad\Support\LaunchpadVisibility;
 use Filament\Resources\Resource;
@@ -18,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Throwable;
 
 /**
@@ -50,6 +53,12 @@ class CardResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    /**
+     * Cards come first in the global search: they are the places people go to.
+     * A host puts them elsewhere with CardResource::globalSearchSort(10).
+     */
+    protected static ?int $globalSearchSort = -100;
+
     public static function getModelLabel(): string
     {
         return __('launchpad::launchpad.models.card');
@@ -69,9 +78,96 @@ class CardResource extends Resource
         return static::tenantScopedEloquentQuery()->withoutBookmarks();
     }
 
+    /**
+     * The name of the cards in a search: "Applications", as the people who use
+     * the Launchpad call them, rather than the catalog's "Cards". Filament's own suggestions group by
+     * getPluralModelLabel(); a search page or provider that groups the cards
+     * itself (the Grafite theme does) uses this.
+     */
+    public static function getGlobalSearchGroupLabel(): string
+    {
+        return __('launchpad::launchpad.global_search.group');
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
         return ['title', 'subtitle'];
+    }
+
+    /**
+     * Only the cards that sit on a page of the current panel. A space with no
+     * panel_id belongs to every panel (Space::scopeForPanel()), so does a card in it.
+     * Without this the search of one panel listed the cards of another, with links
+     * into that other panel.
+     */
+    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
+    {
+        $panelId = LaunchpadPanel::id();
+
+        if (blank($panelId)) {
+            return;
+        }
+
+        $query->whereHas('sections.page.space', fn (Builder $space): Builder => $space->forPanel($panelId));
+    }
+
+    /**
+     * The cards behind getGlobalSearchResults(), as models: the same query, order
+     * and limit, and only those the user may open. For a page that shows each card
+     * as its tile (LaunchpadPlugin::renderCardTile()) instead of a line of text.
+     *
+     * @return Collection<int, Card>
+     */
+    public static function getGlobalSearchCards(string $search): Collection
+    {
+        $query = static::getGlobalSearchEloquentQuery();
+
+        static::applyGlobalSearchAttributeConstraints($query, $search);
+        static::modifyGlobalSearchQuery($query, $search);
+
+        return $query
+            ->limit(static::getGlobalSearchResultsLimit())
+            ->get()
+            ->filter(fn (Card $card): bool => filled(static::getGlobalSearchResultUrl($card)))
+            ->values()
+            ->toBase();
+    }
+
+    /**
+     * Where the card sits on the launchpad of the current panel, as "Space › Page",
+     * once per page. A page named like its space is named once ("Início", not
+     * "Início › Início").
+     *
+     * @return array<int, string>
+     */
+    public static function getCardPlaces(Card $card): array
+    {
+        return static::sectionsInCurrentPanel($card)
+            ->map(fn (Section $section): string => implode(' › ', array_unique(array_filter([
+                $section->page?->space?->label,
+                $section->page?->label,
+            ], fn (?string $part): bool => filled($part)))))
+            ->filter(fn (string $place): bool => $place !== '')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return Collection<int, Section>
+     */
+    protected static function sectionsInCurrentPanel(Card $card): Collection
+    {
+        $panelId = LaunchpadPanel::id();
+
+        return $card->sections()->with('page.space')->get()
+            ->filter(function (Section $section) use ($panelId): bool {
+                $space = $section->page?->space;
+
+                return blank($panelId) || $space === null || blank($space->panel_id) || $space->panel_id === $panelId;
+            })
+            ->values()
+            ->toBase();
     }
 
     public static function getGlobalSearchResultTitle(Model $record): string
@@ -84,15 +180,15 @@ class CardResource extends Resource
      * Shows where the card lives so identically-named cards are told apart
      * (e.g. several "Receita do Mês" across different pages). A card is a
      * reusable catalog item that can be referenced by several sections at
-     * once, so this lists ALL of them (comma-separated) rather than a single
-     * section/page/space.
+     * once, so this lists all of them in the current panel (comma-separated)
+     * rather than a single section/page/space.
      *
      * @return array<string, string>
      */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         /** @var Card $record */
-        $sections = $record->sections()->with('page.space')->get();
+        $sections = static::sectionsInCurrentPanel($record);
 
         if ($sections->isEmpty()) {
             return [];

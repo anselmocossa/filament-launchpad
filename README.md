@@ -333,7 +333,25 @@ Open the builder from a Page's **Build** action (Spaces → a Space → Pages �
 
 ### Global search
 
-Cards are registered as globally searchable (by title and subtitle) through Filament's built-in global search. A result shows which Section/Page/Space the Card lives in, and navigates to whatever the Card's target resolves to.
+Cards are registered as globally searchable (by title and subtitle) through Filament's built-in global search. A result shows which Section/Page/Space the Card lives in, and navigates to whatever the Card's target resolves to. A panel only finds the cards that sit on its own launchpad: a card on a space of another panel stays out of its search.
+
+A page outside the launchpad can show the cards it found as their real tiles, with the same live figures:
+
+```php
+use Filament\Launchpad\Filament\Resources\CardResource;
+use Filament\Launchpad\LaunchpadPlugin;
+
+$launchpad = LaunchpadPlugin::get();
+
+echo $launchpad->renderTileStyles(); // the tile colours, once per page
+
+foreach (CardResource::getGlobalSearchCards('orders') as $card) {
+    echo $launchpad->renderCardTile($card, CardResource::getGlobalSearchResultUrl($card));
+    echo implode(' · ', CardResource::getCardPlaces($card)); // "Shop › Sales"
+}
+```
+
+The tile is a plain link to the card's destination; the URL passed stands in when the card has none. The [Grafite theme](https://github.com/anselmocossa/filament-theme-grafite) uses this on its search results page.
 
 ### Navigation placement
 

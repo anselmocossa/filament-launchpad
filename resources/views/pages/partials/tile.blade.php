@@ -4,13 +4,15 @@
     duplicar sessenta linhas de markup em dois sítios.
 
     Recebe: $item (com 'tile' e 'tileIndex'), $groupIndex, $theme, $tileW,
-    $tileWidth.
+    $tileWidth. Com $standalone = true (LaunchpadPlugin::renderCardTile(), fora
+    da página do launchpad) o clique não passa pelo open() da página: o tile é
+    um link simples para o seu destino.
 --}}
                         @php $tile = $item['tile']; $tileIndex = $item['tileIndex']; @endphp
                         @php $tileTag = filled($tile['href']) ? 'a' : 'button'; @endphp
                         <{{ $tileTag }}
                             @if ($tileTag === 'a') href="{{ $tile['href'] }}" @else type="button" @endif
-                            wire:click.prevent="open({{ $groupIndex }}, {{ $tileIndex }})"
+                            @unless ($standalone ?? false) wire:click.prevent="open({{ $groupIndex }}, {{ $tileIndex }})" @endunless
                             x-data="{ hover: false, active: false }"
                             x-on:mouseenter="hover = true"
                             x-on:mouseleave="hover = false; active = false"

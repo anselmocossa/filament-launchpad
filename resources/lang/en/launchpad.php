@@ -199,4 +199,8 @@ return [
         'removed' => 'Removed from your Home.',
         'no_home' => 'There is no Home to save to yet.',
     ],
+
+    'global_search' => [
+        'group' => 'Applications',
+    ],
 ];

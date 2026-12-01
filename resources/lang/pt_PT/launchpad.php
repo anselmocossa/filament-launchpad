@@ -199,4 +199,8 @@ return [
         'removed' => 'Retirado do seu Início.',
         'no_home' => 'Ainda não há um Início onde guardar.',
     ],
+
+    'global_search' => [
+        'group' => 'Aplicações',
+    ],
 ];

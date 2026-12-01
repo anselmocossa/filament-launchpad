@@ -24,6 +24,7 @@ use Filament\Launchpad\Pages\EditHome;
 use Filament\Launchpad\Pages\Launchpad;
 use Filament\Launchpad\Support\KpiResolver;
 use Filament\Launchpad\Support\LaunchpadPanel;
+use Filament\Launchpad\Support\LaunchpadSchema;
 use Filament\Launchpad\Support\LaunchpadTenant;
 use Filament\Launchpad\Support\LaunchpadUrl;
 use Filament\Launchpad\Support\LaunchpadVisibility;
@@ -43,7 +44,6 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use Throwable;
-use Filament\Launchpad\Support\LaunchpadSchema;
 
 class LaunchpadPlugin implements Plugin
 {
@@ -950,6 +950,83 @@ class LaunchpadPlugin implements Plugin
     public function getTileWidth(): int
     {
         return $this->tileSize === 'compact' ? 150 : 176;
+    }
+
+    /**
+     * What the tile markup reads from the plugin: accent, size, sizing and icon tone.
+     *
+     * @return array{accent: string, tileW: int, tileSizing: string, tileIconTone: string}
+     */
+    public function getTileTheme(): array
+    {
+        return [
+            'accent' => $this->getAccentColor(),
+            'tileW' => $this->getTileWidth(),
+            'tileSizing' => $this->getTileSizing(),
+            'tileIconTone' => $this->getTileIconTone(),
+        ];
+    }
+
+    /**
+     * The --lp-* colours of the tiles, light and dark, as a <style> block. A page
+     * outside the launchpad prints it once before the tiles it draws with
+     * renderCardTile(); the launchpad page carries its own.
+     */
+    public function renderTileStyles(): HtmlString
+    {
+        return new HtmlString(
+            '<style>'.view('launchpad::pages.partials.tile-vars', ['theme' => $this->getTileTheme()])->render().'</style>'
+        );
+    }
+
+    /**
+     * A card drawn as its tile on the launchpad, the same markup and the same live
+     * figure, for a page outside the launchpad (a search results page). The tile is
+     * a plain link to the card's destination: $url stands in when the card has none.
+     * Null when the user may not see the card or its destination, as on the launchpad.
+     * A widget card has no tile of its own: it comes back with its title, subtitle
+     * and icon.
+     */
+    public function renderCardTile(CardModel $card, ?string $url = null): ?HtmlString
+    {
+        if ($card->type === 'widget') {
+            if (! LaunchpadVisibility::canView($card) || ! $this->cardTargetAccessible($card)) {
+                return null;
+            }
+
+            $tile = Tile::make((string) $card->title);
+
+            if (filled($card->subtitle)) {
+                $tile->subtitle($card->subtitle);
+            }
+
+            if (filled($card->icon)) {
+                $tile->icon($card->icon);
+            }
+        } else {
+            $tile = $this->mapCardToDto($card);
+        }
+
+        if (! $tile instanceof Tile) {
+            return null;
+        }
+
+        $data = $tile->toArray();
+
+        if (blank($data['href']) && filled($url)) {
+            $data['href'] = $url;
+        }
+
+        $theme = $this->getTileTheme();
+
+        return new HtmlString(view('launchpad::pages.partials.tile', [
+            'item' => ['tile' => $data, 'tileIndex' => 0],
+            'groupIndex' => 0,
+            'theme' => $theme,
+            'tileW' => $theme['tileW'],
+            'tileWidth' => '100%',
+            'standalone' => true,
+        ])->render());
     }
 
     /**

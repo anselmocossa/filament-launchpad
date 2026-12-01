@@ -2,6 +2,27 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.18.0] - 2026-12-01
+
+### Added
+- `LaunchpadPlugin::renderCardTile($card, $url)` draws a card as its launchpad tile, the same markup and the same
+  live figure, for a page outside the launchpad (a search results page). The tile is a plain link to the card's
+  destination, `$url` when the card has none. A widget card comes back as a plain tile with its title and icon.
+- `LaunchpadPlugin::renderTileStyles()` prints the `--lp-*` tile colours, light and dark, for such a page.
+- `CardResource::getGlobalSearchCards($search)` hands the cards of the global search as models (same query, order
+  and limit), and `CardResource::getCardPlaces($card)` says where a card sits, as "Space › Page".
+- `CardResource::getGlobalSearchGroupLabel()` names the cards in a search "Applications" ("Aplicações" in
+  Portuguese) instead of "Cards", for a search page or provider that groups them itself.
+
+### Changed
+- The cards come first in the global search (`$globalSearchSort = -100`). A host can move them with
+  `CardResource::globalSearchSort(10)`.
+
+### Fixed
+- The global search of one panel listed the cards of another panel's launchpad, with links into that panel. A
+  panel now only finds the cards on its own spaces (and on spaces without a panel), and the result details only
+  name the places in that panel.
+
 ## [1.17.0] - 2026-12-01
 
 ### Added

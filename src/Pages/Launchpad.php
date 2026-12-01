@@ -243,14 +243,7 @@ class Launchpad extends Page
      */
     public function getThemeData(): array
     {
-        $plugin = $this->getPlugin();
-
-        return [
-            'accent' => $plugin->getAccentColor(),
-            'tileW' => $plugin->getTileWidth(),
-            'tileSizing' => $plugin->getTileSizing(),
-            'tileIconTone' => $plugin->getTileIconTone(),
-        ];
+        return $this->getPlugin()->getTileTheme();
     }
 
     /**
