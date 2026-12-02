@@ -379,6 +379,26 @@ In a panel without Filament's own navigation (`->navigation(false)`), the "‹" 
 LaunchpadPlugin::make()->compactMenu(false);
 ```
 
+For a phone app feel, the spaces can sit in a tab bar at the bottom of the screen below 768 px instead:
+
+```php
+LaunchpadPlugin::make()->bottomNavigation();
+```
+
+Each space is a tab with its icon and name; a long name takes two lines. The bar holds five tabs by default: with more spaces, the first four and a "More" that shows the rest as a grid of tiles, four to a row. A space with several pages opens a sheet with its pages (inside "More", in the same sheet, with a way back). Both can be set:
+
+```php
+use Filament\Launchpad\Enums\BottomNavigationMore;
+
+LaunchpadPlugin::make()->bottomNavigation(
+    tabs: 3,                            // tabs in the bar, "More" included (2 to 6; 5 by default)
+    more: BottomNavigationMore::List,   // Grid (the default) or List: one row per space, with its pages count
+    floating: true,                     // the bar and its sheets float off the edges, with round corners
+);
+```
+
+On small screens the sub-navigation bar, the topbar navigation and the compact ☰ give way to it, so the spaces show once; with the compact menu on, the logo is gone there too and the search takes the topbar row. From 768 px nothing changes. A theme sets its colours with `--lp-bottom-bg`, `--lp-bottom-border`, `--lp-bottom-text`, `--lp-bottom-active` and `--lp-bottom-pill` (and the same names ending in `-dark`), and the floating bar with `--lp-bottom-inset`, `--lp-bottom-radius` and `--lp-bottom-shadow`.
+
 The ☰ menu takes its icon from the `launchpad::spaces-menu` alias, so a panel or a theme can swap it:
 
 ```php

@@ -5,6 +5,7 @@ namespace Filament\Launchpad;
 use Closure;
 use Filament\Contracts\Plugin;
 use Filament\Facades\Filament;
+use Filament\Launchpad\Enums\BottomNavigationMore;
 use Filament\Launchpad\Filament\Resources\CardResource;
 use Filament\Launchpad\Filament\Resources\PageResource;
 use Filament\Launchpad\Filament\Resources\SectionResource;
@@ -98,6 +99,17 @@ class LaunchpadPlugin implements Plugin
     protected bool|Closure $topbarNavigation = false;
 
     protected bool|Closure $compactMenu = true;
+
+    /** Whether the spaces move to a tab bar at the bottom of the screen below 768px. */
+    protected bool|Closure $bottomNavigation = false;
+
+    /** How many tabs the bottom bar holds, "More" included when the spaces do not fit. */
+    protected int|Closure $bottomNavigationTabs = 5;
+
+    protected string|BottomNavigationMore|Closure $bottomNavigationMore = BottomNavigationMore::Grid;
+
+    /** Whether the bottom bar floats over the page, inset from the edges, with round corners. */
+    protected bool|Closure $bottomNavigationFloating = false;
 
     /**
      * "Save to Home" (Fiori's bookmark tile) in every page header of the panel.
@@ -463,6 +475,19 @@ class LaunchpadPlugin implements Plugin
                 : null,
         );
 
+        // The tab bar at the bottom of small screens (bottomNavigation()). It
+        // hides the other ways to the spaces there, and the logo with them when
+        // the compact menu would have hidden it.
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            fn () => $inThisPanel() && $this->hasBottomNavigation()
+                ? view('launchpad::hooks.launchpad-bottom-navigation', [
+                    'compactMenu' => $this->hasCompactMenu() && ! $panel->hasNavigation(),
+                    'floating' => $this->isBottomNavigationFloating(),
+                ])
+                : null,
+        );
+
         // Beside the logo: the spaces as topbar navigation, or, with the
         // sub-navigation bar, the ☰ that takes the place of the "‹" and the logo
         // on small screens. Not in a panel with Filament's own navigation, which
@@ -582,6 +607,64 @@ class LaunchpadPlugin implements Plugin
     public function hasCompactMenu(): bool
     {
         return (bool) value($this->compactMenu) && ($this->hasSubNavigation() || $this->hasTopbarNavigation());
+    }
+
+    /**
+     * On small screens (below 768px), the spaces sit in a tab bar at the bottom
+     * of the screen, as in a phone app: each space with its icon and name. The
+     * bar holds `$tabs` tabs (5 by default, from 2 to 6): when the spaces do not
+     * fit, the last tab is "More", a sheet with the rest, shown as `$more`
+     * (a grid of tiles by default, or a list). A space with several pages opens
+     * a sheet with them. With `$floating` the bar (and its sheets) float over
+     * the page, inset from the edges, with round corners and a line all round.
+     * The sub-navigation bar, the topbar navigation and the compact ☰ give way
+     * to it there; from 768px nothing changes. Off by default.
+     *
+     * LaunchpadPlugin::make()->bottomNavigation(tabs: 3, more: BottomNavigationMore::List, floating: true)
+     */
+    public function bottomNavigation(
+        bool|Closure $condition = true,
+        int|Closure|null $tabs = null,
+        string|BottomNavigationMore|Closure|null $more = null,
+        bool|Closure|null $floating = null,
+    ): static {
+        $this->bottomNavigation = $condition;
+
+        if ($floating !== null) {
+            $this->bottomNavigationFloating = $floating;
+        }
+
+        if ($tabs !== null) {
+            $this->bottomNavigationTabs = $tabs;
+        }
+
+        if ($more !== null) {
+            $this->bottomNavigationMore = $more;
+        }
+
+        return $this;
+    }
+
+    public function hasBottomNavigation(): bool
+    {
+        return (bool) value($this->bottomNavigation);
+    }
+
+    public function isBottomNavigationFloating(): bool
+    {
+        return (bool) value($this->bottomNavigationFloating);
+    }
+
+    public function getBottomNavigationTabs(): int
+    {
+        return max(2, min(6, (int) value($this->bottomNavigationTabs)));
+    }
+
+    public function getBottomNavigationMore(): BottomNavigationMore
+    {
+        $more = value($this->bottomNavigationMore);
+
+        return $more instanceof BottomNavigationMore ? $more : BottomNavigationMore::from($more);
     }
 
     /**

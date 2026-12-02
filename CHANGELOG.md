@@ -2,6 +2,23 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.20.0] - 2026-12-02
+
+### Added
+- `LaunchpadPlugin::bottomNavigation()`: below 768 px the spaces sit in a tab bar at the bottom of the screen, as
+  in a phone app: each space with its icon and name (a long name takes two lines; the active one in a pill, icon
+  and name together, `--lp-bottom-pill-radius`), five tabs by default (the first
+  four and a "More" with the rest when there are more). "More" shows the rest as a grid of tiles, four to a row.
+  A space with several pages opens a sheet with them (inside "More", in the same sheet, with a way back); picking
+  loads the page afresh. The sub-navigation bar, the topbar navigation and the compact ☰ give way to it there, and
+  with the compact menu on the search takes the topbar row. Its colours come from `--lp-bottom-*` variables
+  (Filament's grays by default). Off by default; from 768 px nothing changes.
+- `bottomNavigation(tabs: 3)` sets how many tabs the bar holds, "More" included (2 to 6, five by default), and
+  `bottomNavigation(more: BottomNavigationMore::List)` shows "More" as a list, one row per space with its pages
+  count, instead of the grid. `bottomNavigation(floating: true)` lifts the bar and its sheets off the edges of the
+  screen: inset, with round corners and a line all round (`--lp-bottom-inset`, `--lp-bottom-radius`,
+  `--lp-bottom-shadow`).
+
 ## [1.19.0] - 2026-12-02
 
 ### Added

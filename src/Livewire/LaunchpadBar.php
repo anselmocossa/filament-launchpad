@@ -41,14 +41,21 @@ class LaunchpadBar extends Component
      */
     public bool $compact = false;
 
+    /**
+     * The tab bar at the bottom of small screens
+     * (LaunchpadPlugin::bottomNavigation()).
+     */
+    public bool $bottom = false;
+
     public string $activeSpace = '';
 
     public string $activePage = '';
 
-    public function mount(bool $topbarOnly = false, bool $compact = false): void
+    public function mount(bool $topbarOnly = false, bool $compact = false, bool $bottom = false): void
     {
         $this->topbarOnly = $topbarOnly;
         $this->compact = $compact;
+        $this->bottom = $bottom;
 
         $spaceId = (string) request()->query('space');
         $pageId = (string) request()->query('page');
@@ -299,9 +306,9 @@ class LaunchpadBar extends Component
                 'page' => $this->activePage,
             ]);
 
-        // The compact ☰ always loads the page afresh: the sub-navigation bar
-        // below it is another component, and must show the space picked here.
-        if (! $this->compact && url()->current() === strtok($url, '?')) {
+        // The compact ☰ and the bottom tab bar always load the page afresh: the
+        // other bars are other components, and must show the space picked here.
+        if (! $this->compact && ! $this->bottom && url()->current() === strtok($url, '?')) {
             return;
         }
 
@@ -400,18 +407,49 @@ class LaunchpadBar extends Component
         }, $plugin->getSpaces());
     }
 
+    /**
+     * The tab bar holds as many tabs as bottomNavigation(tabs:) says (five by
+     * default): with more spaces, the ones before the last tab and a "More" with
+     * the rest, lit when the active space is one of them, shown as
+     * bottomNavigation(more:) says.
+     *
+     * @return array{tabs: array<int, array<string, mixed>>, more: array<int, array<string, mixed>>, moreActive: bool, moreLayout: string}
+     */
+    protected function getBottomNavigationData(): array
+    {
+        $plugin = $this->getPlugin();
+        $spaces = $this->getSpacesData();
+        $size = $plugin->getBottomNavigationTabs();
+        $layout = $plugin->getBottomNavigationMore()->value;
+
+        if (count($spaces) <= $size) {
+            return ['tabs' => $spaces, 'more' => [], 'moreActive' => false, 'moreLayout' => $layout];
+        }
+
+        $more = array_slice($spaces, $size - 1);
+
+        return [
+            'tabs' => array_slice($spaces, 0, $size - 1),
+            'more' => $more,
+            'moreActive' => in_array(true, array_column($more, 'active'), true),
+            'moreLayout' => $layout,
+        ];
+    }
+
     public function render(): View
     {
         // Two views, not one @if: Livewire needs a single root element, and a
         // conditional at the top of the template leaves only its marker there.
         $view = match (true) {
             $this->compact => 'launchpad::livewire.launchpad-compact-menu',
+            $this->bottom => 'launchpad::livewire.launchpad-bottom-navigation',
             $this->topbarOnly => 'launchpad::livewire.launchpad-topbar',
             default => 'launchpad::livewire.launchpad-bar',
         };
 
         return view($view, [
             'spaces' => $this->getSpacesData(),
+            ...($this->bottom ? $this->getBottomNavigationData() : []),
         ]);
     }
 }
