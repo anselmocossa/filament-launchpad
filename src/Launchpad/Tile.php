@@ -29,7 +29,7 @@ class Tile
 
     protected string $trendColor = 'gray';
 
-    /** @var list<int|float>|null */
+    /** @var array<int|string, int|float>|null */
     protected ?array $sparkline = null;
 
     protected string $sparklineType = 'area';
@@ -123,11 +123,11 @@ class Tile
      * A small 'area' or 'bar' chart drawn in place of the trend line (see
      * KpiResult::sparkline()).
      *
-     * @param  array<int|float>  $values
+     * @param  array<int|string, int|float>  $values
      */
     public function sparkline(array $values, string $type = 'area', ?string $color = null): static
     {
-        $this->sparkline = array_values($values);
+        $this->sparkline = $values;
         $this->sparklineType = in_array($type, Sparkline::TYPES, true) ? $type : 'area';
         $this->sparklineColor = $color;
 

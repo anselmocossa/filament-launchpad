@@ -32,7 +32,7 @@ class KpiResult
 
     protected string $badgeColor = '#374151';
 
-    /** @var list<int|float>|null */
+    /** @var array<int|string, int|float>|null */
     protected ?array $sparkline = null;
 
     protected string $sparklineType = 'area';
@@ -74,16 +74,19 @@ class KpiResult
     }
 
     /**
-     * A small chart drawn in the tile in place of the trend line — an 'area'
-     * (line with a filled area) or 'bar' series, oldest value first. The trend
-     * text, if any, becomes the chart's tooltip. The color defaults to the
-     * panel's accent color.
+     * A small chart drawn in the tile in place of the trend line: an 'area'
+     * (line with a filled area) or 'bar' series, oldest value first. The last
+     * value is the current one, drawn full; key the series by label
+     * ('Sep 2026' => 93) and the point under the mouse (or the arrow keys)
+     * shows as "Sep 2026: 93" in place of the subtitle. The trend text, if any,
+     * becomes the chart's tooltip. The color defaults to the panel's accent
+     * color; a theme can set --lp-sparkline to draw every tile in one colour.
      *
-     * @param  array<int|float>|null  $values
+     * @param  array<int|string, int|float>|null  $values
      */
     public function sparkline(?array $values, string $type = 'area', ?string $color = null): static
     {
-        $this->sparkline = $values === null ? null : array_values($values);
+        $this->sparkline = $values;
         $this->sparklineType = in_array($type, Sparkline::TYPES, true) ? $type : 'area';
         $this->sparklineColor = $color;
 
@@ -126,7 +129,7 @@ class KpiResult
     }
 
     /**
-     * @return list<int|float>|null
+     * @return array<int|string, int|float>|null
      */
     public function getSparkline(): ?array
     {

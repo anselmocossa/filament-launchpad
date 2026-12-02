@@ -348,6 +348,44 @@ it('draws the sparkline as inline svg in place of the trend line, with the trend
 
     expect($html)->toContain('class="lp-sparkline"')
         ->and($html)->toContain('<title>+20 este mês</title>')
-        ->and($html)->toContain('stroke="#0a6ed1"')
+        ->and($html)->toContain('stroke:var(--lp-sparkline, #0a6ed1)')
         ->and($html)->not->toContain('text-overflow:ellipsis">+20 este mês</div>');
+});
+
+it('names the point under the mouse in place of the subtitle when the series is keyed by label', function () {
+    $tile = Tile::make('Candidatos')
+        ->subtitle('Recrutamento')
+        ->kpi('120')
+        ->sparkline(['Oct 2026' => 64, 'Nov 2026' => 0, 'Dec 2026' => 12], 'bar')
+        ->toArray();
+
+    $html = view('launchpad::pages.partials.tile', [
+        'item' => ['tile' => $tile, 'tileIndex' => 0],
+        'groupIndex' => 0,
+        'theme' => ['accent' => '#0a6ed1', 'tileW' => 176],
+        'tileW' => 176,
+        'tileWidth' => '100%',
+    ])->render();
+
+    expect($html)->toContain('x-text="caption()"')
+        ->and($html)->toContain('x-on:keydown.left.prevent="step(-1)"')
+        ->and($html)->toContain('Oct 2026')
+        ->and(substr_count($html, '<rect '))->toBe(3)
+        ->and($html)->toContain('fill-opacity="1" x-bind:fill-opacity="at === 2 ? 1 : 0.4"')
+        ->and($html)->toContain('fill-opacity="0" x-bind:fill-opacity="at === 1 ? 1 : 0"');
+});
+
+it('keeps a tile without a sparkline free of the point picker', function () {
+    $tile = Tile::make('Candidatos')->subtitle('Recrutamento')->kpi('120')->trend('+20')->toArray();
+
+    $html = view('launchpad::pages.partials.tile', [
+        'item' => ['tile' => $tile, 'tileIndex' => 0],
+        'groupIndex' => 0,
+        'theme' => ['accent' => '#0a6ed1', 'tileW' => 176],
+        'tileW' => 176,
+        'tileWidth' => '100%',
+    ])->render();
+
+    expect($html)->not->toContain('caption()')
+        ->and($html)->not->toContain('keydown.left');
 });

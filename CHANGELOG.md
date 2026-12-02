@@ -2,6 +2,19 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.21.0] - 2026-12-02
+
+### Added
+- Sparklines name their points: key the series by label (`'Sep 2026' => 93`) and the point under the mouse, or the
+  one picked with the arrow keys while the tile has focus, shows as "Sep 2026: 93" in place of the tile's subtitle
+  (Escape, or leaving the tile, brings the subtitle back). A plain list shows the value alone.
+- `--lp-sparkline` and `--lp-sparkline-base`: a theme can draw every sparkline in one colour, over its own baseline.
+
+### Changed
+- Sparklines stand on a baseline: a zero bar is no longer drawn as a sliver that reads as a small value. The current
+  point is drawn full, the last bar solid and the others lighter, or a ring at the end of the line, and the point
+  under the mouse takes its place. Bars are thinner (62% of their slot) and the area fades towards the baseline.
+
 ## [1.20.0] - 2026-12-02
 
 ### Added

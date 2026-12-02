@@ -9,13 +9,51 @@
     um link simples para o seu destino.
 --}}
                         @php $tile = $item['tile']; $tileIndex = $item['tileIndex']; @endphp
-                        @php $tileTag = filled($tile['href']) ? 'a' : 'button'; @endphp
+                        @php
+                            $tileTag = filled($tile['href']) ? 'a' : 'button';
+
+                            // With a sparkline the point under the mouse (or picked with
+                            // the arrow keys) takes the subtitle's place: "Sep 2026: 93".
+                            $sparkline = $tile['hasKpi'] ? $tile['sparkline'] : null;
+                            $sparklineData = $sparkline === null ? null : [
+                                'bar' => $sparkline['type'] === 'bar',
+                                'values' => $sparkline['values'],
+                                'labels' => $sparkline['labels'],
+                                'x' => array_map(fn (array $point): float => round($point['x'] / \Filament\Launchpad\Support\Sparkline::WIDTH * 100, 2), $sparkline['points']),
+                                'y' => array_map(fn (array $point): float => round($point['y'] / \Filament\Launchpad\Support\Sparkline::HEIGHT * 100, 2), $sparkline['points']),
+                                'subtitle' => (string) $tile['s'],
+                            ];
+                        @endphp
                         <{{ $tileTag }}
                             @if ($tileTag === 'a') href="{{ $tile['href'] }}" @else type="button" @endif
                             @unless ($standalone ?? false) wire:click.prevent="open({{ $groupIndex }}, {{ $tileIndex }})" @endunless
-                            x-data="{ hover: false, active: false }"
+                            @if ($sparklineData)
+                                x-data="{
+                                    hover: false, active: false, point: null, spark: @js($sparklineData),
+                                    get last() { return this.spark.values.length - 1 },
+                                    get at() { return this.point === null ? this.last : this.point },
+                                    pick(event, el) {
+                                        const box = el.getBoundingClientRect(), count = this.spark.values.length
+                                        const share = Math.min(Math.max((event.clientX - box.left) / box.width, 0), 1)
+                                        this.point = this.spark.bar ? Math.min(count - 1, Math.floor(share * count)) : Math.round(share * (count - 1))
+                                    },
+                                    step(by) { this.point = this.point === null ? this.last : Math.min(Math.max(this.point + by, 0), this.last) },
+                                    caption() {
+                                        if (this.point === null) return this.spark.subtitle
+                                        const value = this.spark.values[this.point], big = Math.abs(value) >= 10000
+                                        const text = new Intl.NumberFormat(document.documentElement.lang || undefined, { notation: big ? 'compact' : 'standard', maximumFractionDigits: big || ! Number.isInteger(value) ? 1 : 0 }).format(value)
+                                        return this.spark.labels ? this.spark.labels[this.point] + ': ' + text : text
+                                    },
+                                }"
+                                x-on:keydown.left.prevent="step(-1)"
+                                x-on:keydown.right.prevent="step(1)"
+                                x-on:keydown.escape="point = null"
+                                x-on:blur="point = null"
+                            @else
+                                x-data="{ hover: false, active: false, point: null }"
+                            @endif
                             x-on:mouseenter="hover = true"
-                            x-on:mouseleave="hover = false; active = false"
+                            x-on:mouseleave="hover = false; active = false; point = null"
                             x-on:mousedown="active = true"
                             x-on:mouseup="active = false"
                             x-bind:style="'position:relative;width:{{ $tileWidth }};box-sizing:border-box;height:{{ $tileW }}px;background:var(--lp-surface);border:0;border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:stretch;text-align:left;cursor:pointer;font-family:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s;box-shadow:' + (hover ? 'var(--lp-shadow-hover)' : 'var(--lp-shadow)') + ';transform:' + (active ? 'scale(.97)' : 'scale(1)')"
@@ -41,39 +79,64 @@
                                     <span style="flex:none;max-width:60%;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:{{ $badgeBg }};color:{{ $badgeColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['badge'] }}</span>
                                 @endif
                             </div>
-                            <div style="font-size:11.5px;color:var(--lp-muted);margin-top:2px">{{ $tile['s'] }}</div>
+                            <div style="font-size:11.5px;color:var(--lp-muted);margin-top:2px{{ $sparklineData ? ';font-variant-numeric:tabular-nums' : '' }}" @if ($sparklineData) x-text="caption()" aria-live="polite" @endif>{{ $tile['s'] }}</div>
                             <div style="flex:1"></div>
 
                             @if ($tile['hasKpi'])
                                 {{-- Variante KPI --}}
                                 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
-                                    <div style="min-width:0{{ $tile['sparkline'] ? ';flex:1' : '' }}">
+                                    <div style="min-width:0{{ $sparkline ? ';flex:1' : '' }}">
                                         <div style="display:flex;align-items:baseline;gap:4px">
                                             <span style="font-size:26px;font-weight:700;color:var(--lp-text);letter-spacing:-.02em">{{ $tile['kpi'] }}</span>
                                             @if ($tile['unit'])
                                                 <span style="font-size:12px;font-weight:600;color:var(--lp-muted)">{{ $tile['unit'] }}</span>
                                             @endif
                                         </div>
-                                        @if ($tile['sparkline'])
+                                        @if ($sparkline)
                                             {{-- Mini-grafico no lugar da linha de tendencia; o texto
-                                                 da tendencia passa a ser a dica (title) do grafico. --}}
+                                                 da tendencia passa a ser a dica (title) do grafico.
+                                                 A linha de base diz "zero"; o ponto actual (o ultimo,
+                                                 ou o que esta sob o rato) vai cheio, os outros mais
+                                                 claros. --lp-sparkline (um tema) manda sobre a cor. --}}
                                             @php
-                                                $sparkline = $tile['sparkline'];
-                                                $sparklineColor = $sparkline['color'] ?? $theme['accent'];
+                                                $sparklineColor = 'var(--lp-sparkline, '.($sparkline['color'] ?? $theme['accent']).')';
+                                                $sparklineBase = 'var(--lp-sparkline-base, var(--lp-hover-border))';
+                                                $sparklineLast = count($sparkline['points']) - 1;
+                                                $sparklineId = 'lp-spark-'.\Illuminate\Support\Str::random(8);
                                             @endphp
-                                            <svg class="lp-sparkline" viewBox="0 0 {{ \Filament\Launchpad\Support\Sparkline::WIDTH }} {{ \Filament\Launchpad\Support\Sparkline::HEIGHT }}" preserveAspectRatio="none" role="img" aria-label="{{ $tile['trend'] ?? $tile['t'] }}" style="display:block;width:100%;height:28px;margin-top:6px;overflow:visible">
-                                                @if ($tile['trend'])
-                                                    <title>{{ $tile['trend'] }}</title>
+                                            <div style="position:relative;height:28px;margin-top:6px" x-on:pointermove="pick($event, $el)" x-on:pointerleave="point = null">
+                                                <svg class="lp-sparkline" viewBox="0 0 {{ \Filament\Launchpad\Support\Sparkline::WIDTH }} {{ \Filament\Launchpad\Support\Sparkline::HEIGHT }}" preserveAspectRatio="none" role="img" aria-label="{{ $tile['trend'] ?? $tile['t'] }}" style="display:block;width:100%;height:28px;overflow:visible">
+                                                    @if ($tile['trend'])
+                                                        <title>{{ $tile['trend'] }}</title>
+                                                    @endif
+                                                    <line x1="0" x2="{{ \Filament\Launchpad\Support\Sparkline::WIDTH }}" y1="{{ \Filament\Launchpad\Support\Sparkline::BASE + 0.5 }}" y2="{{ \Filament\Launchpad\Support\Sparkline::BASE + 0.5 }}" stroke-width="1" vector-effect="non-scaling-stroke" style="stroke:{{ $sparklineBase }}"/>
+                                                    @if ($sparkline['type'] === 'bar')
+                                                        @foreach ($sparkline['bars'] as $barIndex => $bar)
+                                                            @php
+                                                                // A zero bar is not drawn; the current one keeps a stub so its place shows.
+                                                                $barZero = $bar['h'] <= 0;
+                                                                $barRest = $barZero ? 0 : 0.4;
+                                                                $barHeight = $barZero ? 1.5 : $bar['h'];
+                                                            @endphp
+                                                            <rect x="{{ $bar['x'] }}" y="{{ \Filament\Launchpad\Support\Sparkline::BASE - $barHeight }}" width="{{ $bar['w'] }}" height="{{ $barHeight }}" rx="0.8" style="fill:{{ $sparklineColor }}" fill-opacity="{{ $barIndex === $sparklineLast ? 1 : $barRest }}" x-bind:fill-opacity="at === {{ $barIndex }} ? 1 : {{ $barRest }}"/>
+                                                        @endforeach
+                                                    @else
+                                                        <defs>
+                                                            <linearGradient id="{{ $sparklineId }}" x1="0" y1="0" x2="0" y2="1">
+                                                                <stop offset="0" stop-opacity="0.22" style="stop-color:{{ $sparklineColor }}"/>
+                                                                <stop offset="1" stop-opacity="0" style="stop-color:{{ $sparklineColor }}"/>
+                                                            </linearGradient>
+                                                        </defs>
+                                                        <path d="{{ $sparkline['area'] }}" fill="url(#{{ $sparklineId }})"/>
+                                                        <path d="{{ $sparkline['line'] }}" fill="none" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke:{{ $sparklineColor }}"/>
+                                                    @endif
+                                                </svg>
+                                                @if ($sparkline['type'] === 'area')
+                                                    {{-- The guide and the ring are HTML: the SVG stretches, a circle in it would not stay round. --}}
+                                                    <span aria-hidden="true" x-show="point !== null" x-cloak x-bind:style="{ left: spark.x[at] + '%' }" style="position:absolute;top:0;bottom:0;width:1px;margin-left:-0.5px;pointer-events:none;background:{{ $sparklineBase }};display:none"></span>
+                                                    <span aria-hidden="true" x-bind:style="{ left: spark.x[at] + '%', top: spark.y[at] + '%' }" style="position:absolute;left:{{ $sparklineData['x'][$sparklineLast] }}%;top:{{ $sparklineData['y'][$sparklineLast] }}%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;background:{{ $sparklineColor }};box-shadow:0 0 0 2px var(--lp-surface)"></span>
                                                 @endif
-                                                @if ($sparkline['type'] === 'bar')
-                                                    @foreach ($sparkline['bars'] as $bar)
-                                                        <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="{{ $bar['w'] }}" height="{{ $bar['h'] }}" rx="0.8" fill="{{ $sparklineColor }}" fill-opacity="0.85"/>
-                                                    @endforeach
-                                                @else
-                                                    <path d="{{ $sparkline['area'] }}" fill="{{ $sparklineColor }}" fill-opacity="0.15"/>
-                                                    <path d="{{ $sparkline['line'] }}" fill="none" stroke="{{ $sparklineColor }}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-                                                @endif
-                                            </svg>
+                                            </div>
                                         @elseif ($tile['trend'])
                                             <div style="font-size:10.5px;font-weight:500;color:{{ $tile['trendColor'] }};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['trend'] }}</div>
                                         @endif

@@ -32,8 +32,12 @@ Turn your Filament panel's homepage into a SAP Fiori-style launchpad: Spaces, Pa
 
 *Below 768 px the list becomes a single ☰ with every space and its pages.*
 
+<img src="art/bottom-navigation.png" alt="Bottom navigation on a phone" width="320"> <img src="art/bottom-navigation-more.png" alt="More, as a grid" width="320">
+
+*`->bottomNavigation(tabs: 3, floating: true)`: below 768 px the spaces sit in a tab bar at the bottom of the screen, and "More" opens the rest as a grid (shown with the Grafite theme).*
+
 ![KPI tiles with sparklines](art/kpi-sparkline.png)
-*KPI tiles with a sparkline: an area in the default accent color, bars, or an area in a color of your choice.*
+*KPI tiles with a sparkline: an area in the accent color, bars or an area in a color of your choice, on a baseline, with the current month drawn full. The month under the mouse takes the subtitle's place ("Sep 2026: 14.7K"; shown with the Grafite theme).*
 
 ![Drag-and-drop builder](art/builder.png)
 *The layout builder: drag cards from the library or existing sections to rearrange the page.*
@@ -215,7 +219,7 @@ public function cacheKey(): string
 
 #### Sparkline
 
-A KPI tile can draw a small chart in place of its trend line — an area (a line with a filled area) or bars. Pass the series, oldest value first:
+A KPI tile can draw a small chart in place of its trend line: an area (a line with a filled area) or bars. Pass the series, oldest value first; the last value is the current one:
 
 ```php
 return KpiResult::make(Candidate::count())
@@ -226,9 +230,15 @@ return KpiResult::make($open)
     ->sparkline($applicationsPerWeek, 'bar', '#16a34a'); // bars, in a color of your choice
 ```
 
+Key the series by label and the tile names the point under the mouse, or the one picked with the arrow keys when the tile has focus (Escape goes back), in place of its subtitle: "Sep 2026: 93".
+
+```php
+->sparkline(['Oct 2026' => 64, 'Nov 2026' => 51, 'Dec 2026' => 12], 'bar')
+```
+
 ![KPI tiles with sparklines](art/kpi-sparkline.png)
 
-The chart is inline SVG — no chart library, no JavaScript — and stretches to the tile's width. Without a color it uses the launchpad accent color (`accent_color` in `config/launchpad.php` or `->accentColor()`, green by default). The trend text, when set, becomes the chart's tooltip. Only live sources draw one: a series isn't something an editor types into the card form.
+The chart is inline SVG and stretches to the tile's width, with no chart library. It stands on a baseline, so a zero is the line itself rather than a sliver that reads as a small value. The current point is drawn full: the last bar in the solid color and the others lighter, or a ring at the end of the line; the point under the mouse takes its place. Without a color it uses the launchpad accent color (`accent_color` in `config/launchpad.php` or `->accentColor()`, green by default). A theme can set `--lp-sparkline` to draw every tile in one color, and `--lp-sparkline-base` for the baseline. The trend text, when set, becomes the chart's tooltip. Only live sources draw one: a series isn't something an editor types into the card form.
 
 ### Card library
 
@@ -396,6 +406,8 @@ LaunchpadPlugin::make()->bottomNavigation(
     floating: true,                     // the bar and its sheets float off the edges, with round corners
 );
 ```
+
+<img src="art/bottom-navigation.png" alt="Bottom navigation on a phone" width="320">
 
 On small screens the sub-navigation bar, the topbar navigation and the compact ☰ give way to it, so the spaces show once; with the compact menu on, the logo is gone there too and the search takes the topbar row. From 768 px nothing changes. A theme sets its colours with `--lp-bottom-bg`, `--lp-bottom-border`, `--lp-bottom-text`, `--lp-bottom-active` and `--lp-bottom-pill` (and the same names ending in `-dark`), and the floating bar with `--lp-bottom-inset`, `--lp-bottom-radius` and `--lp-bottom-shadow`.
 
