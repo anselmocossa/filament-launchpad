@@ -373,6 +373,12 @@ The topbar navigation collapses on its own: spaces that don't fit beside the log
 }
 ```
 
+In a panel without Filament's own navigation (`->navigation(false)`), the "‹" and the logo give way to a ☰ on screens below 768 px. With the bar below the topbar (the default) it is a new ☰ that opens the same menu as the ☰ of the bar (every space and its pages), and the ☰ of the bar hides there, so the menu shows once. With `topbarNavigation()` it is the ☰ the spaces already fold into, alone at the start of the topbar, so the search and the user menu keep one row. From 768 px the topbar keeps the "‹" and the logo. Turn it off with:
+
+```php
+LaunchpadPlugin::make()->compactMenu(false);
+```
+
 The ☰ menu takes its icon from the `launchpad::spaces-menu` alias, so a panel or a theme can swap it:
 
 ```php

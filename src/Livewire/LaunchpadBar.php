@@ -35,13 +35,20 @@ class LaunchpadBar extends Component
 
     public bool $topbarOnly = false;
 
+    /**
+     * Only the ☰ with every space, for the topbar on small screens
+     * (LaunchpadPlugin::compactMenu()).
+     */
+    public bool $compact = false;
+
     public string $activeSpace = '';
 
     public string $activePage = '';
 
-    public function mount(bool $topbarOnly = false): void
+    public function mount(bool $topbarOnly = false, bool $compact = false): void
     {
         $this->topbarOnly = $topbarOnly;
+        $this->compact = $compact;
 
         $spaceId = (string) request()->query('space');
         $pageId = (string) request()->query('page');
@@ -292,7 +299,9 @@ class LaunchpadBar extends Component
                 'page' => $this->activePage,
             ]);
 
-        if (url()->current() === strtok($url, '?')) {
+        // The compact ☰ always loads the page afresh: the sub-navigation bar
+        // below it is another component, and must show the space picked here.
+        if (! $this->compact && url()->current() === strtok($url, '?')) {
             return;
         }
 
@@ -395,7 +404,13 @@ class LaunchpadBar extends Component
     {
         // Two views, not one @if: Livewire needs a single root element, and a
         // conditional at the top of the template leaves only its marker there.
-        return view($this->topbarOnly ? 'launchpad::livewire.launchpad-topbar' : 'launchpad::livewire.launchpad-bar', [
+        $view = match (true) {
+            $this->compact => 'launchpad::livewire.launchpad-compact-menu',
+            $this->topbarOnly => 'launchpad::livewire.launchpad-topbar',
+            default => 'launchpad::livewire.launchpad-bar',
+        };
+
+        return view($view, [
             'spaces' => $this->getSpacesData(),
         ]);
     }

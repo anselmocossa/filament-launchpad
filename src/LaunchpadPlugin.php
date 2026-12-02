@@ -97,6 +97,8 @@ class LaunchpadPlugin implements Plugin
     /** Whether spaces/pages are rendered as native items beside the panel logo. */
     protected bool|Closure $topbarNavigation = false;
 
+    protected bool|Closure $compactMenu = true;
+
     /**
      * "Save to Home" (Fiori's bookmark tile) in every page header of the panel.
      * Off by default.
@@ -461,11 +463,20 @@ class LaunchpadPlugin implements Plugin
                 : null,
         );
 
+        // Beside the logo: the spaces as topbar navigation, or, with the
+        // sub-navigation bar, the ☰ that takes the place of the "‹" and the logo
+        // on small screens. Not in a panel with Filament's own navigation, which
+        // already has a ☰ there for its sidebar.
         FilamentView::registerRenderHook(
             PanelsRenderHook::TOPBAR_LOGO_AFTER,
-            fn () => $inThisPanel() && $this->hasTopbarNavigation()
-                ? view('launchpad::hooks.launchpad-topbar-navigation')
-                : null,
+            fn () => match (true) {
+                ! $inThisPanel() => null,
+                $this->hasTopbarNavigation() => view('launchpad::hooks.launchpad-topbar-navigation', [
+                    'compactMenu' => $this->hasCompactMenu() && ! $panel->hasNavigation(),
+                ]),
+                $this->hasCompactMenu() && ! $panel->hasNavigation() => view('launchpad::hooks.launchpad-compact-menu'),
+                default => null,
+            },
         );
 
         // A "‹" back control placed right before the brand in the native
@@ -551,6 +562,26 @@ class LaunchpadPlugin implements Plugin
     public function hasTopbarNavigation(): bool
     {
         return (bool) value($this->topbarNavigation);
+    }
+
+    /**
+     * On small screens (below 768px), the "‹" and the logo in the topbar give
+     * way to a ☰ with every space and its pages. With the sub-navigation bar the
+     * ☰ comes up to the topbar and the ☰ of the bar hides; with topbarNavigation()
+     * the spaces already fold into a ☰ of their own, which then sits alone at the
+     * start of the topbar. On by default; only in a panel without Filament's own
+     * navigation.
+     */
+    public function compactMenu(bool|Closure $condition = true): static
+    {
+        $this->compactMenu = $condition;
+
+        return $this;
+    }
+
+    public function hasCompactMenu(): bool
+    {
+        return (bool) value($this->compactMenu) && ($this->hasSubNavigation() || $this->hasTopbarNavigation());
     }
 
     /**

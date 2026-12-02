@@ -2,6 +2,20 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.19.0] - 2026-12-02
+
+### Added
+- `LaunchpadPlugin::compactMenu()`: in a panel without Filament's own navigation, the "‹" and the logo in the
+  topbar give way to a ☰ on screens below 768 px. With the sub-navigation bar it is a new ☰ that opens every space
+  and its pages (the menu of the bar's ☰, which hides there), and picking from it loads the page afresh so the bar
+  follows. With `topbarNavigation()` it is the ☰ the spaces already fold into, now alone at the start of the
+  topbar, so the search and the user menu keep one row. On by default; `compactMenu(false)` keeps the "‹" and the
+  logo.
+
+### Changed
+- The ☰ menu with every space is one partial (`launchpad::livewire.partials.spaces-menu`), shared by the topbar
+  navigation and the new compact ☰.
+
 ## [1.18.0] - 2026-12-01
 
 ### Added
