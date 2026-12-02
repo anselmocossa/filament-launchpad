@@ -2,6 +2,12 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.22.0] - 2026-12-02
+
+### Added
+- `--lp-tile-radius` and `--lp-badge-radius`: a theme sets the corners of the tiles (12px by default) and of the badge
+  on a tile (a pill by default), so a square theme can draw them square.
+
 ## [1.21.0] - 2026-12-02
 
 ### Added

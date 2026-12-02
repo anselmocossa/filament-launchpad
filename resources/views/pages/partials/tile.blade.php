@@ -56,7 +56,7 @@
                             x-on:mouseleave="hover = false; active = false; point = null"
                             x-on:mousedown="active = true"
                             x-on:mouseup="active = false"
-                            x-bind:style="'position:relative;width:{{ $tileWidth }};box-sizing:border-box;height:{{ $tileW }}px;background:var(--lp-surface);border:0;border-radius:12px;padding:14px;display:flex;flex-direction:column;align-items:stretch;text-align:left;cursor:pointer;font-family:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s;box-shadow:' + (hover ? 'var(--lp-shadow-hover)' : 'var(--lp-shadow)') + ';transform:' + (active ? 'scale(.97)' : 'scale(1)')"
+                            x-bind:style="'position:relative;width:{{ $tileWidth }};box-sizing:border-box;height:{{ $tileW }}px;background:var(--lp-surface);border:0;border-radius:var(--lp-tile-radius, 12px);padding:14px;display:flex;flex-direction:column;align-items:stretch;text-align:left;cursor:pointer;font-family:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s;box-shadow:' + (hover ? 'var(--lp-shadow-hover)' : 'var(--lp-shadow)') + ';transform:' + (active ? 'scale(.97)' : 'scale(1)')"
                         >
                             {{-- Title and badge share one flex row rather than the badge being
                                  absolutely positioned over the corner. It used to be
@@ -76,7 +76,7 @@
                                         $badgeBg = $isDefaultGrayBadge ? 'var(--lp-badge-bg)' : $tile['badgeBg'];
                                         $badgeColor = $isDefaultGrayBadge ? 'var(--lp-badge-text)' : $tile['badgeColor'];
                                     @endphp
-                                    <span style="flex:none;max-width:60%;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:{{ $badgeBg }};color:{{ $badgeColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['badge'] }}</span>
+                                    <span style="flex:none;max-width:60%;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:var(--lp-badge-radius, 999px);background:{{ $badgeBg }};color:{{ $badgeColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['badge'] }}</span>
                                 @endif
                             </div>
                             <div style="font-size:11.5px;color:var(--lp-muted);margin-top:2px{{ $sparklineData ? ';font-variant-numeric:tabular-nums' : '' }}" @if ($sparklineData) x-text="caption()" aria-live="polite" @endif>{{ $tile['s'] }}</div>

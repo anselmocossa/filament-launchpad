@@ -461,6 +461,18 @@ Both modes use `auto-fit` so empty grid tracks collapse when fewer tiles than co
 
 Prefer the fluent plugin API for anything beyond these — `LaunchpadPlugin::make()->accentColor('#16a34a')->tileSizing('fixed')` — since the config file cannot express closures (live KPIs, widget mappings).
 
+### Tile corners
+
+A theme sets the corners of the tiles with `--lp-tile-radius` (12px by default) and of the badge on a tile with
+`--lp-badge-radius` (a pill by default). A square theme sets both to `0`:
+
+```css
+:root {
+    --lp-tile-radius: 0;
+    --lp-badge-radius: 0;
+}
+```
+
 ### Tile icon tone
 
 The icons on the tiles are pale gray by default, so they stay in the background. Make them dark — close to the tile text — with `'strong'`:
