@@ -2,6 +2,12 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.24.1] - 2026-12-06
+
+### Fixed
+- A tile names itself for the help panel by its title only (`data-help-label`), instead of its whole text with the
+  number and the trend.
+
 ## [1.24.0] - 2026-12-06
 
 ### Added
