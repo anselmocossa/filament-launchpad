@@ -1468,10 +1468,10 @@ class LaunchpadPlugin implements Plugin
         }
 
         if ($card->type === 'widget') {
-            return $this->mapWidgetCardToDto($card);
+            return $this->mapWidgetCardToDto($card)?->key($card->library_key);
         }
 
-        $tile = Tile::make($card->title);
+        $tile = Tile::make($card->title)->key($card->library_key);
 
         if (filled($card->subtitle)) {
             $tile->subtitle($card->subtitle);

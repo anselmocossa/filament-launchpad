@@ -141,7 +141,7 @@
                         <div class="lp-widget-row">
                             @foreach ($row['items'] as $item)
                                 @php $displaySpan = count($row['items']) === 1 ? 12 : $item['span']; @endphp
-                                <div class="lp-widget-wrap" style="grid-column:span {{ $displaySpan }} / span {{ $displaySpan }}" wire:key="lp-widget-wrap-{{ $groupIndex }}-{{ $item['tileIndex'] }}">
+                                <div class="lp-widget-wrap" @if (filled($item['tile']['key'] ?? null)) data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.card.'.$item['tile']['key'] }}" aria-label="{{ $item['tile']['t'] }}" @endif style="grid-column:span {{ $displaySpan }} / span {{ $displaySpan }}" wire:key="lp-widget-wrap-{{ $groupIndex }}-{{ $item['tileIndex'] }}">
                                     @livewire($item['tile']['widgetClass'], [], 'lp-widget-'.$groupIndex.'-'.$item['tileIndex'])
                                 </div>
                             @endforeach
@@ -161,7 +161,7 @@
                                     @include('launchpad::pages.partials.tile')
                                 </div>
                             @endforeach
-                            <div class="lp-widget-wrap" style="grid-column:span {{ $row['widget']['span'] }} / span {{ $row['widget']['span'] }}" wire:key="lp-widget-wrap-{{ $groupIndex }}-{{ $row['widget']['tileIndex'] }}">
+                            <div class="lp-widget-wrap" @if (filled($row['widget']['tile']['key'] ?? null)) data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.card.'.$row['widget']['tile']['key'] }}" aria-label="{{ $row['widget']['tile']['t'] }}" @endif style="grid-column:span {{ $row['widget']['span'] }} / span {{ $row['widget']['span'] }}" wire:key="lp-widget-wrap-{{ $groupIndex }}-{{ $row['widget']['tileIndex'] }}">
                                 @livewire($row['widget']['tile']['widgetClass'], [], 'lp-widget-'.$groupIndex.'-'.$row['widget']['tileIndex'])
                             </div>
                         </div>

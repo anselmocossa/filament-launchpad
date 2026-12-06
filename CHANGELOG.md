@@ -2,6 +2,13 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.24.0] - 2026-12-06
+
+### Added
+- Each tile and widget on the launchpad page is tagged by the library key of its card
+  (`data-help="{panel}.launchpad.card.{library_key}"`), so a help plugin can explain that very card. `Tile::key()`
+  carries the key; a card with no key keeps the generic `{panel}.launchpad.home.tile`.
+
 ## [1.23.0] - 2026-12-06
 
 ### Added

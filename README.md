@@ -353,7 +353,8 @@ the panel:
 | `{panel}.launchpad.builder.section`, `.section-title`, `.move-section`, `.delete-section` | A section, its title, its drag handle, its delete button |
 | `{panel}.launchpad.builder.card`, `.remove-card` | A card on the canvas and its remove button |
 | `{panel}.launchpad.builder.library`, `.catalog`, `.widgets` | The card library, the existing cards, the widgets |
-| `{panel}.launchpad.home.group`, `.home.tile` | A group of tiles on the launchpad page and a tile |
+| `{panel}.launchpad.home.group` | A group of tiles on the launchpad page |
+| `{panel}.launchpad.card.{library_key}` | A tile or a widget, by the library key of its card, so the help can explain that very card (`.home.tile` when the card has no key) |
 | `{panel}.launchpad.topbar.space` | A space in the top bar |
 
 ### Global search

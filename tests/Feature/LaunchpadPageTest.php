@@ -1,6 +1,10 @@
 <?php
 
+use Filament\Facades\Filament;
 use Filament\Launchpad\LaunchpadPlugin;
+use Filament\Launchpad\Models\Page;
+use Filament\Launchpad\Models\Section;
+use Filament\Launchpad\Models\Space;
 use Filament\Launchpad\Pages\Launchpad;
 use Livewire\Livewire;
 
@@ -52,6 +56,27 @@ it('mounts with the first space and its first page active, rendering its section
         ->assertSee('Vendas Hoje')
         ->assertSee('Produtos')
         ->assertDontSee('Clientes Activos');
+});
+
+it('names each tile by the library key of its card, so a help plugin can explain that card', function () {
+    $space = Space::query()->create(['label' => 'Vendas', 'sort' => 0]);
+    $page = Page::query()->create(['space_id' => $space->id, 'label' => 'Vendas', 'sort' => 0]);
+    $section = Section::query()->create(['page_id' => $page->id, 'title' => 'Hoje', 'sort' => 0]);
+    $card = $section->cards()->create(['title' => 'Vendas Hoje', 'type' => 'kpi', 'kpi_value' => '12', 'library_key' => 'vendas_hoje', 'target_type' => 'none']);
+
+    $method = new ReflectionMethod(LaunchpadPlugin::class, 'mapCardToDto');
+    $tile = $method->invoke(LaunchpadPlugin::make(), $card->refresh());
+
+    expect($tile->getKey())->toBe('vendas_hoje')
+        ->and($tile->toArray()['key'])->toBe('vendas_hoje');
+
+    $panel = Filament::getCurrentPanel()?->getId() ?? 'app';
+    $html = view('launchpad::pages.partials.tile', [
+        'tile' => $tile->toArray(), 'item' => ['tile' => $tile->toArray(), 'tileIndex' => 0], 'groupIndex' => 0, 'tileIndex' => 0,
+        'theme' => ['tileW' => 168, 'tileH' => 168], 'tileWidth' => '100%', 'tileW' => 168,
+    ])->render();
+
+    expect($html)->toContain('data-help="'.$panel.'.launchpad.card.vendas_hoje"');
 });
 
 it('wraps fixed-size tiles onto the next row on narrow screens instead of squeezing six per row', function () {

@@ -53,6 +53,11 @@ class Tile
     protected string|int $widgetColumnSpan = 'full';
 
     /**
+     * A stable name for the card (its library key), so a help plugin can explain this card and not just "a card".
+     */
+    protected ?string $key = null;
+
+    /**
      * Logical trend color name => hex, per the design.
      *
      * @var array<string, string>
@@ -184,6 +189,18 @@ class Tile
         $this->widgetColumnSpan = $columnSpan ?? 'full';
 
         return $this;
+    }
+
+    public function key(?string $key): static
+    {
+        $this->key = filled($key) ? $key : null;
+
+        return $this;
+    }
+
+    public function getKey(): ?string
+    {
+        return $this->key;
     }
 
     public function isWidget(): bool
@@ -339,6 +356,7 @@ class Tile
             'isWidget' => $this->isWidget,
             'widgetClass' => $this->widgetClass,
             'widgetColumnSpan' => $this->widgetColumnSpan,
+            'key' => $this->key,
         ];
     }
 }
