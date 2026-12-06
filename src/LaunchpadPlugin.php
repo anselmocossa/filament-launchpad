@@ -1562,6 +1562,15 @@ class LaunchpadPlugin implements Plugin
      * target cannot be resolved to a class exposing canAccess(), we do NOT
      * hide, preserving prior behaviour (external URLs, custom routes, etc.).
      */
+    /**
+     * Whether the current user can open the card's destination: the same check that hides a tile on the
+     * launchpad, for the places that list cards outside it (the global search).
+     */
+    public function canOpenCard(CardModel $card): bool
+    {
+        return $this->cardTargetAccessible($card);
+    }
+
     protected function cardTargetAccessible(CardModel $card): bool
     {
         return match ($card->target_type) {

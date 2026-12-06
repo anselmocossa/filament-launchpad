@@ -2,6 +2,14 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.24.2] - 2026-12-06
+
+### Fixed
+- The global search no longer suggests a card whose destination the user cannot open (a module the company does not
+  have, a page their role cannot reach): it applied only the role visibility, so the card showed and its link gave
+  a 403. The search now leaves it out as the launchpad leaves out its tile, and the count of the suggestions matches
+  the search results page. `LaunchpadPlugin::canOpenCard()` exposes the check.
+
 ## [1.24.1] - 2026-12-06
 
 ### Fixed

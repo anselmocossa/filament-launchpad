@@ -131,3 +131,18 @@ it('omits missing context from the details when the card has no sections', funct
 it('groups global search results under the "Cards" heading', function () {
     expect(CardResource::getPluralModelLabel())->toBe('Cards');
 });
+
+class LpSearchBlockedTarget
+{
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+}
+
+it('leaves out of the search a card whose destination the user cannot open', function () {
+    makeCard(['title' => 'Alertas de conformidade', 'target_type' => 'page', 'target_value' => LpSearchBlockedTarget::class]);
+
+    expect(CardResource::getGlobalSearchResults('conformidade'))->toBeEmpty()
+        ->and(CardResource::getGlobalSearchCards('conformidade'))->toBeEmpty();
+});

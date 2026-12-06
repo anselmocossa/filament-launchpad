@@ -4,11 +4,13 @@ namespace Filament\Launchpad\Filament\Resources;
 
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Facades\Filament;
 use Filament\Launchpad\Filament\Resources\CardResource\Pages\ListCards;
 use Filament\Launchpad\Filament\Resources\Concerns\GatedByResourceAccess;
 use Filament\Launchpad\Filament\Resources\Concerns\HasCardForm;
 use Filament\Launchpad\Filament\Resources\Concerns\HasLaunchpadIconOptions;
 use Filament\Launchpad\Filament\Resources\Concerns\ScopesToLaunchpadTenant;
+use Filament\Launchpad\LaunchpadPlugin;
 use Filament\Launchpad\Models\Card;
 use Filament\Launchpad\Models\Section;
 use Filament\Launchpad\Support\LaunchpadPanel;
@@ -216,7 +218,7 @@ class CardResource extends Resource
     public static function getGlobalSearchResultUrl(Model $record): ?string
     {
         /** @var Card $record */
-        if (! LaunchpadVisibility::canView($record)) {
+        if (! LaunchpadVisibility::canView($record) || ! static::canOpenTarget($record)) {
             return null;
         }
 
@@ -240,6 +242,21 @@ class CardResource extends Resource
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /**
+     * A card whose destination the user cannot open (a module the company does not have, a page their role
+     * cannot reach) is left out of the search, as its tile is left out of the launchpad.
+     */
+    protected static function canOpenTarget(Card $card): bool
+    {
+        try {
+            $plugin = Filament::getCurrentOrDefaultPanel()?->getPlugin('launchpad');
+        } catch (Throwable) {
+            return true;
+        }
+
+        return ! $plugin instanceof LaunchpadPlugin || $plugin->canOpenCard($card);
     }
 
     protected static function resolveClassUrl(?string $class, ?string $name = null): ?string
