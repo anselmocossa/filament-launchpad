@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Facades\Filament;
 use Filament\Launchpad\Filament\Resources\PageResource\Pages\BuildLayout;
 use Filament\Launchpad\LaunchpadPlugin;
 use Filament\Launchpad\Models\Card;
@@ -27,6 +28,20 @@ it('renders the build layout page for a page record', function () {
         ->assertOk()
         ->assertSee('Biblioteca de Cards')
         ->assertSee('Histórico');
+});
+
+it('marks the builder for a help plugin, under the id of the panel', function () {
+    $page = buildLayoutPage();
+    $section = Section::query()->create(['page_id' => $page->id, 'title' => 'Histórico', 'sort' => 0]);
+    $section->cards()->create(['title' => 'Vendas de hoje', 'type' => 'kpi']);
+    $panel = Filament::getCurrentPanel()?->getId() ?? 'app';
+
+    Livewire::test(BuildLayout::class, ['record' => $page->id])
+        ->assertSeeHtml('data-help="'.$panel.'.launchpad.builder.add-section"')
+        ->assertSeeHtml('data-help="'.$panel.'.launchpad.builder.section-title"')
+        ->assertSeeHtml('data-help="'.$panel.'.launchpad.builder.card"')
+        ->assertSeeHtml('data-help="'.$panel.'.launchpad.builder.library"')
+        ->assertSeeHtml('data-help="'.$panel.'.launchpad.builder.catalog"');
 });
 
 it('adds a section', function () {

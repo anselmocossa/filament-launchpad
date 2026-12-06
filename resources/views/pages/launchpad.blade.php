@@ -44,7 +44,7 @@
     <div style="font-family:inherit;background:transparent" wire:poll.60s.keep-alive="$refresh">
         {{-- Content: tile groups for the active tab --}}
         @foreach ($groups as $groupIndex => $group)
-            <section style="margin-bottom:34px">
+            <section style="margin-bottom:34px" data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.home.group' }}" aria-label="{{ $group['title'] }}">
                 <h2 style="font-size:13px;font-weight:600;color:var(--lp-muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 14px">{{ $group['title'] }}</h2>
 
                 {{-- Tiles and widgets are grouped into rows. Consecutive widget

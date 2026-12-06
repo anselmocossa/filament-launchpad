@@ -101,6 +101,10 @@ return [
 
     // ========== Builder (Drag-Drop Constructor) ==========
     'builder' => [
+        'label_secao' => 'Section',
+        'label_titulo_secao' => 'Section title',
+        'label_eliminar_secao' => 'Delete section',
+        'label_card' => 'Card',
         'instrucao_principal' => 'Drag presets from the library into sections, or reorder/move existing cards.',
         'titulo_biblioteca' => 'Card Library',
         'titulo_catalogo' => 'Existing Cards',

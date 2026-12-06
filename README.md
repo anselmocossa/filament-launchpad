@@ -341,6 +341,21 @@ Open the builder from a Page's **Build** action (Spaces → a Space → Pages �
 - Drag existing Cards between Sections, or reorder them within a Section.
 - Click a Card to edit it in place (same form used by the Cards relation manager).
 
+### Help tags
+
+The builder, the launchpad page and the spaces in the top bar carry `data-help` attributes, so a help plugin (such
+as `anselmocossa/filament-help`) can put a "?" on them or point a guided tour at them. The tags start with the id of
+the panel:
+
+| Tag | Element |
+|---|---|
+| `{panel}.launchpad.builder.add-section` | "Nova Secção" button |
+| `{panel}.launchpad.builder.section`, `.section-title`, `.move-section`, `.delete-section` | A section, its title, its drag handle, its delete button |
+| `{panel}.launchpad.builder.card`, `.remove-card` | A card on the canvas and its remove button |
+| `{panel}.launchpad.builder.library`, `.catalog`, `.widgets` | The card library, the existing cards, the widgets |
+| `{panel}.launchpad.home.group`, `.home.tile` | A group of tiles on the launchpad page and a tile |
+| `{panel}.launchpad.topbar.space` | A space in the top bar |
+
 ### Global search
 
 Cards are registered as globally searchable (by title and subtitle) through Filament's built-in global search. A result shows which Section/Page/Space the Card lives in, and navigates to whatever the Card's target resolves to. A panel only finds the cards that sit on its own launchpad: a card on a space of another panel stays out of its search.

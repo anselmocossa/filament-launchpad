@@ -26,6 +26,7 @@
                         @endphp
                         <{{ $tileTag }}
                             @if ($tileTag === 'a') href="{{ $tile['href'] }}" @else type="button" @endif
+                            @unless ($standalone ?? false) data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.home.tile' }}" @endunless
                             @unless ($standalone ?? false) wire:click.prevent="open({{ $groupIndex }}, {{ $tileIndex }})" @endunless
                             @if ($sparklineData)
                                 x-data="{

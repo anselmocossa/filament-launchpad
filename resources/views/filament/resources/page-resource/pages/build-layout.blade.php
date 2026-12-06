@@ -85,6 +85,11 @@
         .lp-lib__scroll{scrollbar-width:thin;scrollbar-color:var(--lp-border) transparent}
     </style>
 
+    @php
+        // Help tags ({panel}.launchpad.*): a help plugin can point a "?" or a tour step at these elements.
+        $lpHelp = fn (string $name): string => (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.builder.'.$name;
+    @endphp
+
     <div
         class="lp-build"
         x-data="{ mode: '{{ $mode }}' }"
@@ -114,7 +119,7 @@
                         {{ __('launchpad::launchpad.builder.instrucao_principal') }}
                     @endif
                 </p>
-                <x-filament::button size="sm" icon="heroicon-o-plus" wire:click="addSection">
+                <x-filament::button size="sm" icon="heroicon-o-plus" wire:click="addSection" data-help="{{ $lpHelp('add-section') }}">
                     {{ __('launchpad::launchpad.buttons.nova_secao') }}
                 </x-filament::button>
             </div>
@@ -122,6 +127,8 @@
             @forelse ($builderSections as $section)
                 <div
                     class="lp-section"
+                    data-help="{{ $lpHelp('section') }}"
+                    aria-label="{{ __('launchpad::launchpad.builder.label_secao') }}"
                     wire:key="section-{{ $section['owner'] ?? 'admin' }}-{{ $section['id'] }}"
                     x-data="{ over:false }"
                     :class="over && 'lp-section--over'"
@@ -180,6 +187,8 @@
 
                         @if ($sectionEditable)
                             <span class="lp-handle"
+                                  data-help="{{ $lpHelp('move-section') }}"
+                                  aria-label="{{ __('launchpad::launchpad.builder.label_arrastar_secao') }}"
                                   draggable="true"
                                   title="{{ __('launchpad::launchpad.builder.label_arrastar_secao') }}"
                                   x-on:dragstart="$store.lpDnd.startSection({{ $section['id'] }}); $event.dataTransfer.setData('text/plain','section:{{ $section['id'] }}')"
@@ -188,6 +197,8 @@
                             <input
                                 type="text"
                                 class="lp-section__title"
+                                data-help="{{ $lpHelp('section-title') }}"
+                                aria-label="{{ __('launchpad::launchpad.builder.label_titulo_secao') }}"
                                 value="{{ $section['title'] }}"
                                 x-on:change="$wire.renameSection({{ $section['id'] }}, $event.target.value)"
                                 x-on:keydown.enter.prevent="$event.target.blur()"
@@ -198,6 +209,8 @@
                         <span class="lp-count">{{ count($section['cards']) }} {{ Str::plural('card', count($section['cards'])) }}</span>
                         @if ($sectionEditable)
                             <button type="button" class="lp-del"
+                                    data-help="{{ $lpHelp('delete-section') }}"
+                                    aria-label="{{ __('launchpad::launchpad.builder.label_eliminar_secao') }}"
                                     wire:click="mountAction('deleteSection', { section: {{ $section['id'] }} })">{{ __('launchpad::launchpad.buttons.eliminar') }}</button>
                         @endif
                     </div>
@@ -216,6 +229,8 @@
                             @endphp
                             <div
                                 class="lp-tile @if ($isWidget) lp-tile--widget @endif @if ($locked) lp-tile--locked @endif"
+                                data-help="{{ $lpHelp('card') }}"
+                                aria-label="{{ __('launchpad::launchpad.builder.label_card') }}"
                                 wire:key="card-{{ $section['id'] }}-{{ $card['origin'] }}-{{ $card['id'] }}"
                                 data-card-id="{{ $card['id'] }}"
                                 draggable="{{ $draggable ? 'true' : 'false' }}"
@@ -232,6 +247,8 @@
                             >
                                 @if ($mode === 'admin')
                                     <button type="button" class="lp-tile__x"
+                                            data-help="{{ $lpHelp('remove-card') }}"
+                                            aria-label="{{ __('launchpad::launchpad.buttons.remover') }}"
                                             x-on:click.stop="$wire.removeCard({{ $section['id'] }}, {{ $card['id'] }})"
                                             title="{{ __('launchpad::launchpad.buttons.remover') }}">&times;</button>
                                 @elseif ($locked)
@@ -241,6 +258,8 @@
                                     {{-- Card removível: o próprio (apaga a linha) ou, na
                                          camada da tenant, um herdado (grava um tombstone). --}}
                                     <button type="button" class="lp-tile__x"
+                                            data-help="{{ $lpHelp('remove-card') }}"
+                                            aria-label="{{ __('launchpad::launchpad.buttons.remover') }}"
                                             x-on:click.stop="$wire.{{ $inherited ? 'removeCard' : 'removeUserCard' }}({{ $section['id'] }}, {{ $card['id'] }})"
                                             title="{{ __('launchpad::launchpad.buttons.remover') }}">&times;</button>
                                 @endif
@@ -309,7 +328,7 @@
         <div class="lp-build__library">
             @if ($mode === 'admin')
                 {{-- Presets: CRIAR um card novo (admin only) --}}
-                <div class="lp-lib">
+                <div class="lp-lib" data-help="{{ $lpHelp('library') }}" aria-label="{{ __('launchpad::launchpad.builder.titulo_biblioteca') }}">
                     <p class="lp-lib__title">{{ __('launchpad::launchpad.builder.titulo_biblioteca') }}</p>
 
                     <input
@@ -357,7 +376,7 @@
 
             {{-- Cards Existentes / disponíveis: arrastar para adicionar.
                  Admin → attachCardFromCatalog; Utilizador → addUserCard. --}}
-            <div class="lp-lib" @if ($mode === 'admin') style="margin-top:14px" @endif>
+            <div class="lp-lib" data-help="{{ $lpHelp('catalog') }}" aria-label="{{ $mode === 'user' ? __('launchpad::launchpad.builder.titulo_disponiveis') : __('launchpad::launchpad.builder.titulo_catalogo') }}" @if ($mode === 'admin') style="margin-top:14px" @endif>
                 <p class="lp-lib__title">
                     @if ($mode === 'user')
                         {{ __('launchpad::launchpad.builder.titulo_disponiveis') }}
@@ -415,7 +434,7 @@
             </div>
 
             @if ($mode === 'admin')
-                <div class="lp-lib" style="margin-top:14px">
+                <div class="lp-lib" data-help="{{ $lpHelp('widgets') }}" aria-label="{{ __('launchpad::launchpad.builder.titulo_widgets') }}" style="margin-top:14px">
                     <p class="lp-lib__title">{{ __('launchpad::launchpad.builder.titulo_widgets') }}</p>
 
                     <input

@@ -2,6 +2,13 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.23.0] - 2026-12-06
+
+### Added
+- Help tags: the builder (sections, cards, library), the launchpad page (groups and tiles) and the spaces in the top bar
+  carry `data-help="{panel}.launchpad.*"`, so a help plugin can put a "?" on them or point a guided tour at them.
+  The sections and cards of the builder have an `aria-label`, with new translation keys in every locale.
+
 ## [1.22.0] - 2026-12-02
 
 ### Added

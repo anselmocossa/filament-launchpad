@@ -101,6 +101,10 @@ return [
 
     // ========== Builder (Construtor Drag-Drop) ==========
     'builder' => [
+        'label_secao' => 'Secção',
+        'label_titulo_secao' => 'Título da secção',
+        'label_eliminar_secao' => 'Eliminar secção',
+        'label_card' => 'Card',
         'instrucao_principal' => 'Arraste presets da biblioteca para as secções, ou reordene/mova os cards existentes.',
         'titulo_biblioteca' => 'Biblioteca de Cards',
         'titulo_catalogo' => 'Cards Existentes',
