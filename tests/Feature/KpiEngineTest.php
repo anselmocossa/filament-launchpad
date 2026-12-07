@@ -8,6 +8,7 @@ use Filament\Launchpad\Models\Space;
 use Filament\Launchpad\Tests\Support\Kpis\BadgeShortcutSource;
 use Filament\Launchpad\Tests\Support\Kpis\CachedSource;
 use Filament\Launchpad\Tests\Support\Kpis\CountingSource;
+use Filament\Launchpad\Tests\Support\Kpis\ProgressSource;
 use Filament\Launchpad\Tests\Support\Kpis\RestrictedSource;
 use Filament\Launchpad\Tests\Support\Kpis\SparklineSource;
 use Filament\Launchpad\Tests\Support\Kpis\ThrowingSource;
@@ -432,4 +433,50 @@ it('moves a worded badge under the title instead of cutting the title', function
         ->and($html)->toContain('flex:1 1 auto;min-width:0;font-size:13.5px')
         ->and($html)->toContain('flex:none;max-width:100%;font-size:10.5px')
         ->and($html)->not->toContain('max-width:60%');
+});
+
+it('passes the live source\'s progress to the tile, with the share done and the color resolved', function () {
+    $section = createEngineSection();
+    $section->cards()->create([
+        'title' => 'Colaboradores',
+        'type' => 'kpi',
+        'kpi_source' => ProgressSource::key(),
+        'sort' => 1,
+    ]);
+
+    $plugin = LaunchpadPlugin::make()->kpis([ProgressSource::class]);
+    $tile = $plugin->getSpaces()[0]->getPages()[0]->getSections()[0]->getTiles()[0]->toArray();
+
+    expect($tile['progress'])->toBe(['value' => 260, 'total' => 312, 'percent' => 83.3, 'color' => '#d97706'])
+        ->and($tile['trend'])->toBe('52 sem conta');
+});
+
+it('keeps the progress share between 0 and 100 and passes an unnamed color through', function () {
+    $progress = fn (Tile $tile): ?array => $tile->toArray()['progress'];
+
+    expect($progress(Tile::make('A')->kpi('1')))->toBeNull()
+        ->and($progress(Tile::make('A')->kpi('0')->progress(0, 0))['percent'])->toBe(0.0)
+        ->and($progress(Tile::make('A')->kpi('9')->progress(9, 4))['percent'])->toBe(100.0)
+        ->and($progress(Tile::make('A')->kpi('3')->progress(3, 4))['color'])->toBeNull()
+        ->and($progress(Tile::make('A')->kpi('3')->progress(3, 4, '#7c3aed'))['color'])->toBe('#7c3aed');
+});
+
+it('draws the progress as a bar between the value and the trend line', function () {
+    $render = fn (Tile $tile): string => view('launchpad::pages.partials.tile', [
+        'item' => ['tile' => $tile->toArray(), 'tileIndex' => 0],
+        'groupIndex' => 0,
+        'theme' => ['accent' => '#0a6ed1', 'tileW' => 176],
+        'tileW' => 176,
+        'tileWidth' => '100%',
+    ])->render();
+
+    $html = $render(Tile::make('Colaboradores')->kpi('312')->trend('52 sem conta', 'warning')->progress(260, 312, 'warning'));
+
+    expect($html)->toContain('role="progressbar" aria-valuemin="0" aria-valuemax="312" aria-valuenow="260"')
+        ->and($html)->toContain('width:83.3%')
+        ->and($html)->toContain('background:#d97706')
+        ->and(strpos($html, 'role="progressbar"'))->toBeLessThan(strpos($html, '52 sem conta</div>'))
+        ->and($render(Tile::make('Cursos')->kpi('6')->progress(1, 6)))->toContain('background:var(--lp-progress, #0a6ed1)')
+        ->and($render(Tile::make('Cursos')->kpi('6')->trend('+1')))->not->toContain('role="progressbar"')
+        ->and($render(Tile::make('Cursos')->kpi('6')->sparkline([1, 2])->progress(1, 6)))->not->toContain('role="progressbar"');
 });

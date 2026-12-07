@@ -70,3 +70,13 @@ it('carries an optional sparkline series, falling back to an area chart for unkn
         ->and($result->getSparklineColor())->toBe('#16a34a')
         ->and(KpiResult::make(1)->sparkline([1], 'pie')->getSparklineType())->toBe('area');
 });
+
+it('carries an optional progress (done out of total, with a color), cleared again with null', function () {
+    expect(KpiResult::make(1)->getProgress())->toBeNull();
+
+    $result = KpiResult::make(260)->progress(260, 312, 'warning');
+
+    expect($result->getProgress())->toBe(['value' => 260, 'total' => 312, 'color' => 'warning'])
+        ->and(KpiResult::make(72)->progress(72)->getProgress())->toBe(['value' => 72, 'total' => 100, 'color' => null])
+        ->and($result->progress(null)->getProgress())->toBeNull();
+});

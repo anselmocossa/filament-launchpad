@@ -95,7 +95,11 @@
                             @if ($tile['hasKpi'])
                                 {{-- Variante KPI --}}
                                 <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px">
-                                    <div style="min-width:0{{ $sparkline ? ';flex:1' : '' }}">
+                                    @php
+                                        // A sparkline takes the progress bar's place: one small chart per tile.
+                                        $progress = $sparkline ? null : ($tile['progress'] ?? null);
+                                    @endphp
+                                    <div style="min-width:0{{ $sparkline || $progress ? ';flex:1' : '' }}">
                                         <div style="display:flex;align-items:baseline;gap:4px">
                                             <span style="font-size:26px;font-weight:700;color:var(--lp-text);letter-spacing:-.02em">{{ $tile['kpi'] }}</span>
                                             @if ($tile['unit'])
@@ -147,8 +151,20 @@
                                                     <span aria-hidden="true" x-bind:style="{ left: spark.x[at] + '%', top: spark.y[at] + '%' }" style="position:absolute;left:{{ $sparklineData['x'][$sparklineLast] }}%;top:{{ $sparklineData['y'][$sparklineLast] }}%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;background:{{ $sparklineColor }};box-shadow:0 0 0 2px var(--lp-surface)"></span>
                                                 @endif
                                             </div>
-                                        @elseif ($tile['trend'])
-                                            <div style="font-size:10.5px;font-weight:500;color:{{ $tile['trendColor'] }};margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['trend'] }}</div>
+                                        @else
+                                            @if ($progress)
+                                                {{-- Barra de progresso: feito sobre o total (260 de 312 com conta).
+                                                     Fica entre o valor e a linha de tendencia, que continua a
+                                                     dizer em palavras o que falta. Uma parte pequena mas nao nula
+                                                     guarda 4px, para nao parecer vazia. --lp-progress (um tema)
+                                                     so manda quando a fonte nao deu cor. --}}
+                                                <div role="progressbar" aria-valuemin="0" aria-valuemax="{{ $progress['total'] }}" aria-valuenow="{{ $progress['value'] }}" aria-label="{{ $tile['t'] }}" title="{{ $progress['value'] }} / {{ $progress['total'] }}" style="height:5px;margin-top:6px;border-radius:999px;background:var(--lp-progress-track, var(--lp-hover-border));overflow:hidden">
+                                                    <div style="height:100%;width:{{ $progress['percent'] }}%;{{ $progress['value'] > 0 ? 'min-width:4px;' : '' }}border-radius:999px;background:{{ $progress['color'] ?? 'var(--lp-progress, '.$theme['accent'].')' }}"></div>
+                                                </div>
+                                            @endif
+                                            @if ($tile['trend'])
+                                                <div style="font-size:10.5px;font-weight:500;color:{{ $tile['trendColor'] }};margin-top:{{ $progress ? 4 : 2 }}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['trend'] }}</div>
+                                            @endif
                                         @endif
                                     </div>
                                     @if ($tile['icon'])

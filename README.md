@@ -67,7 +67,7 @@ Turn your Filament panel's homepage into a SAP Fiori-style launchpad: Spaces, Pa
 - **Sub-nav navigation** — "☰ All Spaces" menu, a per-space Pages dropdown, and an automatic "More ▾" overflow (priority-nav) so the tab bar never scrolls.
 - **Topbar navigation** — optionally render spaces and pages beside the panel logo; the list collapses into a "More" dropdown and, on small screens, a single ☰, and it keeps the space you came from while you work in a page opened from one of its cards.
 - **Three card types** — KPI (live value from a `KpiSource` class), Shortcut (link to a Resource, Page or URL), and Widget (renders a native `StatsOverviewWidget`/`ChartWidget` in place of the card).
-- **Class-based KPI engine** — a `KpiSource` returns a rich `KpiResult` (value + unit + trend + badge, and optionally an area or bar sparkline) from one query; auto-discovered under `app/Filament/Launchpad`, resolved lazily with per-request memoization and an optional (tenant-safe) cached TTL, and scopeable per panel. Legacy closure sources still supported; a throwing source degrades the tile to `—`. Never `eval`'d, never user-controlled.
+- **Class-based KPI engine** — a `KpiSource` returns a rich `KpiResult` (value + unit + trend + badge, and optionally an area or bar sparkline or a progress bar) from one query; auto-discovered under `app/Filament/Launchpad`, resolved lazily with per-request memoization and an optional (tenant-safe) cached TTL, and scopeable per panel. Legacy closure sources still supported; a throwing source degrades the tile to `—`. Never `eval`'d, never user-controlled.
 - **Artisan generators** — `make:launchpad-kpi`, `make:launchpad-widget` and `make:launchpad-card` scaffold KPI/widget/card-preset classes (auto `Kpi`/`Widget`/`Card` suffix, optional `--model=` subfolder).
 - **Reusable card library** — draggable presets for the builder, defined once and dropped into as many sections as needed.
 - **Auto-discovered widget library** — widgets already registered on the panel are available in the builder out of the box; override label/icon/column span or add extra ones only when needed.
@@ -239,6 +239,20 @@ Key the series by label and the tile names the point under the mouse, or the one
 ![KPI tiles with sparklines](art/kpi-sparkline.png)
 
 The chart is inline SVG and stretches to the tile's width, with no chart library. It stands on a baseline, so a zero is the line itself rather than a sliver that reads as a small value. The current point is drawn full: the last bar in the solid color and the others lighter, or a ring at the end of the line; the point under the mouse takes its place. Without a color it uses the launchpad accent color (`accent_color` in `config/launchpad.php` or `->accentColor()`, green by default). A theme can set `--lp-sparkline` to draw every tile in one color, and `--lp-sparkline-base` for the baseline. The trend text, when set, becomes the chart's tooltip. Only live sources draw one: a series isn't something an editor types into the card form.
+
+#### Progress bar
+
+When the value is part of a whole (staff with an account out of all staff, appraisals closed out of the cycle), a thin bar under the value says how much is done, and the trend line under it says in words what is left. Use it in place of a badge that only repeats a number:
+
+```php
+return KpiResult::make($active)
+    ->progress($withAccount, $active, $missing > 0 ? 'warning' : 'success')
+    ->trend($missing > 0 ? "{$missing} without an account" : 'All have access', $missing > 0 ? 'warning' : 'success');
+
+return KpiResult::make("{$rate}%")->progress($rate);   // out of 100, in the launchpad accent color
+```
+
+The color is a trend color name (`success`, `danger`, `warning`, `gray`) or any CSS color. Without one the bar takes the launchpad accent color, which a theme can set with `--lp-progress`; `--lp-progress-track` sets the empty part. A total of 0 draws an empty bar and a value past the total a full one; a small share that is not zero keeps a 4px stub, so it never reads as nothing. A tile with a sparkline draws the sparkline and not the bar. Pass `null` to clear it.
 
 ### Card library
 

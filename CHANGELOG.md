@@ -2,6 +2,17 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.26.0] - 2026-12-07
+
+### Added
+- `KpiResult::progress($done, $total = 100, $color = null)` draws a thin bar under the value of a KPI card, with
+  the trend line still under it: "260 of 312 have an account", and in words "52 without an account". It replaces a
+  badge that only repeated a number and, when worded, had to wrap under the title. The color is a trend color name
+  (`success`, `danger`, `warning`, `gray`) or any CSS color; without one the bar takes the launchpad accent color,
+  which a theme can set with `--lp-progress` (`--lp-progress-track` for the empty part). A total of 0 draws an
+  empty bar, a value past the total a full one, and a small share that is not zero keeps a 4px stub. A card with a
+  sparkline draws the sparkline and not the bar. `Tile::progress()` does the same for tiles built in code.
+
 ## [1.25.2] - 2026-12-07
 
 ### Fixed

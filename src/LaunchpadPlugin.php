@@ -1526,6 +1526,11 @@ class LaunchpadPlugin implements Plugin
             $tile->sparkline($kpiResult->getSparkline(), $kpiResult->getSparklineType(), $kpiResult->getSparklineColor());
         }
 
+        // The progress bar too: done out of a total, both counted by the source.
+        if (($progress = $kpiResult?->getProgress()) !== null) {
+            $tile->progress($progress['value'], $progress['total'], $progress['color']);
+        }
+
         $sourceBadge = $kpiResult?->getBadge();
 
         if (filled($sourceBadge)) {

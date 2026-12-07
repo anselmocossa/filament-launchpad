@@ -6,7 +6,7 @@ use Filament\Launchpad\Support\Sparkline;
 
 /**
  * Rich value object returned by KpiSource::resolve(). A single source can
- * feed several tile fields (value/unit/trend/badge/sparkline) from a single query,
+ * feed several tile fields (value/unit/trend/badge/sparkline/progress) from a single query,
  * per the Phase G decision to keep "one class, one query, several fields"
  * instead of separate value()/badge_source()/trend_source() hooks.
  *
@@ -38,6 +38,12 @@ class KpiResult
     protected string $sparklineType = 'area';
 
     protected ?string $sparklineColor = null;
+
+    protected int|float|null $progressValue = null;
+
+    protected int|float $progressTotal = 100;
+
+    protected ?string $progressColor = null;
 
     protected function __construct(string|int $value)
     {
@@ -93,6 +99,25 @@ class KpiResult
         return $this;
     }
 
+    /**
+     * A thin bar under the value: how much of a whole is done (260 of 312
+     * staff with an account, 4 of 9 appraisals closed). The trend line stays
+     * under it, so the words that went in a badge ("52 without an account")
+     * can go there. The color is a trend color name (success, danger,
+     * warning, gray) or any CSS color; without one the bar takes the
+     * panel's accent, which a theme can set with --lp-progress. A total of
+     * 0 draws an empty bar; a value past the total, a full one. Pass null
+     * to clear it.
+     */
+    public function progress(int|float|null $value, int|float $total = 100, ?string $color = null): static
+    {
+        $this->progressValue = $value;
+        $this->progressTotal = $total;
+        $this->progressColor = $color;
+
+        return $this;
+    }
+
     public function getValue(): string|int
     {
         return $this->value;
@@ -144,5 +169,17 @@ class KpiResult
     public function getSparklineColor(): ?string
     {
         return $this->sparklineColor;
+    }
+
+    /**
+     * @return array{value: int|float, total: int|float, color: ?string}|null
+     */
+    public function getProgress(): ?array
+    {
+        if ($this->progressValue === null) {
+            return null;
+        }
+
+        return ['value' => $this->progressValue, 'total' => $this->progressTotal, 'color' => $this->progressColor];
     }
 }

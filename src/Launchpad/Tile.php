@@ -36,6 +36,9 @@ class Tile
 
     protected ?string $sparklineColor = null;
 
+    /** @var array{value: int|float, total: int|float, color: ?string}|null */
+    protected ?array $progress = null;
+
     protected ?string $note = null;
 
     protected string|Closure|null $url = null;
@@ -135,6 +138,17 @@ class Tile
         $this->sparkline = $values;
         $this->sparklineType = in_array($type, Sparkline::TYPES, true) ? $type : 'area';
         $this->sparklineColor = $color;
+
+        return $this;
+    }
+
+    /**
+     * A thin bar under the value, done out of total (see KpiResult::progress()).
+     * A sparkline, when the tile has one, takes its place.
+     */
+    public function progress(int|float $value, int|float $total = 100, ?string $color = null): static
+    {
+        $this->progress = ['value' => $value, 'total' => $total, 'color' => $color];
 
         return $this;
     }
@@ -328,6 +342,28 @@ class Tile
         return $geometry === null ? null : [...$geometry, 'color' => $this->sparklineColor];
     }
 
+    /**
+     * @return array{value: int|float, total: int|float, percent: float, color: ?string}|null
+     */
+    protected function resolveProgress(): ?array
+    {
+        if ($this->progress === null) {
+            return null;
+        }
+
+        ['value' => $value, 'total' => $total, 'color' => $color] = $this->progress;
+        $percent = $total > 0 ? round(min(max($value / $total, 0), 1) * 100, 1) : 0.0;
+
+        return [
+            'value' => $value,
+            'total' => $total,
+            'percent' => (float) $percent,
+            // A trend color name maps to its hex; any other value is a CSS color, kept as given.
+            // Null leaves the bar to the panel's accent.
+            'color' => $color === null ? null : (self::TREND_COLORS[$color] ?? $color),
+        ];
+    }
+
     protected function resolveTrendColor(): string
     {
         return self::TREND_COLORS[$this->trendColor] ?? self::TREND_COLORS['gray'];
@@ -351,6 +387,7 @@ class Tile
             'trend' => $this->trendText,
             'trendColor' => $this->resolveTrendColor(),
             'sparkline' => $this->resolveSparkline(),
+            'progress' => $this->resolveProgress(),
             'nota' => $this->note,
             'href' => $this->getUrl(),
             'isWidget' => $this->isWidget,
