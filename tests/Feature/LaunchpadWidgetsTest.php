@@ -286,6 +286,29 @@ it('renders consecutive half-width widgets side by side in one widget row', func
         ->assertSee('Widget de Teste');
 });
 
+it('keeps side-by-side widgets the same height, down to the card inside', function () {
+    LaunchpadPlugin::get()
+        ->spaces([]) // force the DB-driven path for this test
+        ->widgets([
+            ['key' => 'stats', 'class' => TestStatsWidget::class, 'label' => 'Estatísticas', 'columnSpan' => '6'],
+        ]);
+
+    $space = Space::query()->create(['label' => 'Início', 'sort' => 0]);
+    $page = Page::query()->create(['space_id' => $space->id, 'label' => 'Início', 'sort' => 0]);
+    $section = Section::query()->create(['page_id' => $page->id, 'title' => 'Secção', 'sort' => 0]);
+
+    $section->cards()->create(['title' => 'Widget A', 'type' => 'widget', 'widget_key' => 'stats', 'widget_column_span' => '6', 'target_type' => 'none']);
+    $section->cards()->create(['title' => 'Widget B', 'type' => 'widget', 'widget_key' => 'stats', 'widget_column_span' => '6', 'target_type' => 'none']);
+
+    // The grid stretches the wrap; these rules carry that height down to the
+    // Livewire root and the card, so a taller neighbour no longer leaves a gap.
+    Livewire::test(Launchpad::class)
+        ->assertOk()
+        ->assertSeeHtml('.lp-widget-wrap{min-width:0;display:flex;flex-direction:column}')
+        ->assertSeeHtml('.lp-widget-wrap>*{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}')
+        ->assertSeeHtml('.lp-widget-wrap>*>*{flex:1 1 auto}');
+});
+
 it('stretches a single half-width widget to fill its row', function () {
     LaunchpadPlugin::get()
         ->spaces([]) // force the DB-driven path for this test

@@ -277,7 +277,7 @@
                                 @if ($isWidget)
                                     <div style="display:flex;align-items:flex-end;justify-content:space-between">
                                         @if (filled($card['icon'] ?? null))
-                                            @svg($card['icon'], '', ['style' => 'width:24px;height:24px;color:var(--lp-tile-icon, var(--lp-icon-muted))'])
+                                            @include('launchpad::pages.partials.card-icon', ['icon' => $card['icon'], 'size' => 24, 'style' => 'color:var(--lp-tile-icon, var(--lp-icon-muted))'])
                                         @endif
                                         <span class="lp-lib__tag lp-lib__tag--widget lp-tile__widget-tag">{{ __('launchpad::launchpad.card_types.widget') }}</span>
                                     </div>
@@ -295,13 +295,13 @@
                                             @endif
                                         </div>
                                         @if (filled($card['icon'] ?? null))
-                                            @svg($card['icon'], '', ['style' => 'width:20px;height:20px;flex:none;color:var(--lp-tile-icon, var(--lp-icon-muted))'])
+                                            @include('launchpad::pages.partials.card-icon', ['icon' => $card['icon'], 'size' => 20, 'style' => 'flex:none;color:var(--lp-tile-icon, var(--lp-icon-muted))'])
                                         @endif
                                     </div>
                                 @else
                                     <div style="display:flex;align-items:flex-end;justify-content:space-between">
                                         @if (filled($card['icon'] ?? null))
-                                            @svg($card['icon'], '', ['style' => 'width:28px;height:28px;color:var(--lp-tile-icon, var(--lp-icon-muted))'])
+                                            @include('launchpad::pages.partials.card-icon', ['icon' => $card['icon'], 'size' => 28, 'style' => 'color:var(--lp-tile-icon, var(--lp-icon-muted))'])
                                         @endif
                                     </div>
                                 @endif
@@ -408,7 +408,7 @@
                             x-on:dragend="$store.lpDnd.clear()"
                         >
                             @if (filled($catalogCard['icon'] ?? null))
-                                @svg($catalogCard['icon'], '', ['class' => 'lp-lib__ico', 'style' => 'width:18px;height:18px'])
+                                @include('launchpad::pages.partials.card-icon', ['icon' => $catalogCard['icon'], 'size' => 18, 'class' => 'lp-lib__ico'])
                             @endif
                             <span class="lp-lib__name">{{ $catalogCard['title'] ?? $catalogCard['id'] }}</span>
                             <span class="lp-lib__tag lp-lib__tag--{{ ($catalogCard['type'] ?? 'kpi') === 'kpi' ? 'kpi' : (($catalogCard['type'] ?? '') === 'widget' ? 'widget' : 'shortcut') }}">

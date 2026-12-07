@@ -2,6 +2,18 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.25.1] - 2026-12-07
+
+### Added
+- A card icon may be a picture: `img:images/logo/zkbio.png` (served through `asset()`) or `img:https://...`. The
+  launchpad and the layout builder draw it as an `<img>` the size of the icon; every other value is still a Blade
+  icon. Until now a project had to copy `tile.blade.php` to get this, and the builder threw `SvgNotFound`.
+
+### Fixed
+- Widgets side by side have the same height. The grid already stretched `.lp-widget-wrap` to the tallest widget of
+  the row, but the Livewire root and the card inside kept the height of their content, so a chart with a two-line
+  legend stood taller than its neighbour. Each level now stretches to the bottom of the row.
+
 ## [1.25.0] - 2026-12-07
 
 ### Added

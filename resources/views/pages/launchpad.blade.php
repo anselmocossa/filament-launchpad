@@ -14,7 +14,14 @@
     <style>
         @include('launchpad::pages.partials.tile-vars')
         .lp-widget-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;margin-bottom:14px}
-        .lp-widget-wrap{min-width:0}
+        .lp-widget-wrap{min-width:0;display:flex;flex-direction:column}
+        {{-- Widgets lado a lado têm a MESMA altura. A grelha já estica o
+             .lp-widget-wrap até ao mais alto da fila, mas o widget lá dentro
+             (raiz do Livewire e o cartão dele) ficava com a altura do conteúdo:
+             um gráfico com legenda de duas linhas saía mais alto que o vizinho.
+             Aqui cada nível estica até ao fundo, seja qual for o widget. --}}
+        .lp-widget-wrap>*{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+        .lp-widget-wrap>*>*{flex:1 1 auto}
         @media (max-width: 768px){.lp-widget-wrap{grid-column:1 / -1 !important}}
         {{-- Numa fila mista, o tile ocupa 2 das 12 colunas; abaixo de 768px
              passa a meia largura, para dois tiles caberem lado a lado antes de
