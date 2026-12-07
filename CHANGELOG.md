@@ -2,6 +2,14 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.25.2] - 2026-12-07
+
+### Fixed
+- A worded badge no longer cuts the title of a card. The title only took the room the badge left (`flex:1`, basis
+  0) beside a badge that never shrank, so "52 sem conta" cut "Colaboradores" mid-word. The title row now wraps:
+  the title asks for its own width and, when title and badge do not fit side by side, the badge goes to the line
+  below, as wide as the card (it was capped at 60%). A short badge, such as a count, stays beside the title.
+
 ## [1.25.1] - 2026-12-07
 
 ### Added
