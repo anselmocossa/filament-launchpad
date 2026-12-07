@@ -24,14 +24,20 @@
                                 'subtitle' => (string) $tile['s'],
                             ];
                         @endphp
+                        {{-- The key changes with the tile and with its sparkline data, so a morph
+                             (another space picked in the bar) swaps the element instead of reusing
+                             it for a different tile: Livewire then reconciled the old x-data into
+                             the new one, deleted `spark` before the `last` getter that reads it,
+                             and the console filled with "spark is not defined". --}}
                         <{{ $tileTag }}
+                            wire:key="lp-tile-{{ $groupIndex }}-{{ $tileIndex }}-{{ md5(json_encode([$tile['key'] ?? null, $tile['href'] ?? null, $tile['t'], $sparklineData])) }}"
                             @if ($tileTag === 'a') href="{{ $tile['href'] }}" @else type="button" @endif
                             @unless ($standalone ?? false) data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.'.(filled($tile['key'] ?? null) ? 'card.'.$tile['key'] : 'home.tile') }}" data-help-label="{{ $tile['t'] }}" @endunless
                             @unless ($standalone ?? false) wire:click.prevent="open({{ $groupIndex }}, {{ $tileIndex }})" @endunless
                             @if ($sparklineData)
                                 x-data="{
                                     hover: false, active: false, point: null, spark: @js($sparklineData),
-                                    get last() { return this.spark.values.length - 1 },
+                                    get last() { return this.spark ? this.spark.values.length - 1 : 0 },
                                     get at() { return this.point === null ? this.last : this.point },
                                     pick(event, el) {
                                         const box = el.getBoundingClientRect(), count = this.spark.values.length

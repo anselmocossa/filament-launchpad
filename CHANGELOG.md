@@ -2,6 +2,19 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.24.3] - 2026-12-07
+
+### Fixed
+- No more console errors after picking another space on the launchpad page. A morph reused the element of a tile
+  with a sparkline for a plain tile and reconciled the old Alpine data into the new: `spark` went first and the
+  `last` getter that reads it threw ("Cannot read properties of undefined", then "spark is not defined" and
+  "caption is not defined"). Each tile now has a `wire:key` made of its card and its sparkline data, so a different
+  tile replaces the element instead of reusing it.
+- No more `getComputedStyle` errors after a `wire:navigate` to another page. The topbar list of spaces and the
+  sub-navigation bar kept their window `resize` listener, their `ResizeObserver` and their Livewire `morph.updated`
+  hook after Alpine removed them, so every resize or morph measured a bar that was gone (and each visited page added
+  one more set). Both now let them go in `destroy()`.
+
 ## [1.24.2] - 2026-12-06
 
 ### Fixed

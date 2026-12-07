@@ -239,6 +239,9 @@
                     sizes: {},
                     moreWidth: null,
                     debounceTimer: null,
+                    resizeObserver: null,
+                    onResize: null,
+                    stopMorphHook: null,
 
                     init() {
                         this.$nextTick(() => this.measure());
@@ -252,11 +255,13 @@
                             });
                         }
 
-                        new ResizeObserver(() => this.debouncedMeasure()).observe(this.$el);
-                        window.addEventListener('resize', () => this.debouncedMeasure());
+                        this.resizeObserver = new ResizeObserver(() => this.debouncedMeasure());
+                        this.resizeObserver.observe(this.$el);
+                        this.onResize = () => this.debouncedMeasure();
+                        window.addEventListener('resize', this.onResize);
                         // A morph of this list (a space picked in the bar or in «Mais»)
                         // lays out at once, before the browser paints; others debounce.
-                        Livewire.hook('morph.updated', ({ el }) => {
+                        this.stopMorphHook = Livewire.hook('morph.updated', ({ el }) => {
                             if (el === this.$el || this.$el.contains(el)) {
                                 this.measure();
 
@@ -265,6 +270,17 @@
 
                             this.debouncedMeasure();
                         });
+                    },
+
+                    // Alpine calls this when the list leaves the page, as on a wire:navigate
+                    // to another page. The window listener and the Livewire hook outlive the
+                    // list otherwise, and every resize or morph then measured a list that no
+                    // longer exists: getComputedStyle() on a missing ref threw in the console.
+                    destroy() {
+                        clearTimeout(this.debounceTimer);
+                        this.resizeObserver?.disconnect();
+                        window.removeEventListener('resize', this.onResize);
+                        this.stopMorphHook?.();
                     },
 
                     debouncedMeasure() {
@@ -277,6 +293,11 @@
                     },
 
                     measure() {
+                        // A timer or the font promise can still fire after destroy().
+                        if (! this.$el.isConnected || ! this.$refs.compactMenu) {
+                            return;
+                        }
+
                         const list = this.$el;
                         const items = this.items();
 

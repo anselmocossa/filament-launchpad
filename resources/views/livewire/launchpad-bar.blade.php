@@ -263,6 +263,8 @@
                     hidden: [],
                     resizeObserver: null,
                     debounceTimer: null,
+                    onResize: null,
+                    stopMorphHook: null,
 
                     init() {
                         this.$nextTick(() => this.measure());
@@ -270,9 +272,20 @@
                         this.resizeObserver = new ResizeObserver(() => this.debouncedMeasure());
                         this.resizeObserver.observe(this.$refs.list);
 
-                        window.addEventListener('resize', () => this.debouncedMeasure());
+                        this.onResize = () => this.debouncedMeasure();
+                        window.addEventListener('resize', this.onResize);
 
-                        Livewire.hook('morph.updated', () => this.debouncedMeasure());
+                        this.stopMorphHook = Livewire.hook('morph.updated', () => this.debouncedMeasure());
+                    },
+
+                    // Alpine calls this when the bar leaves the page (a wire:navigate, for
+                    // instance): without it each visited page left one more window listener
+                    // and one more Livewire hook behind, all measuring a bar that is gone.
+                    destroy() {
+                        clearTimeout(this.debounceTimer);
+                        this.resizeObserver?.disconnect();
+                        window.removeEventListener('resize', this.onResize);
+                        this.stopMorphHook?.();
                     },
 
                     debouncedMeasure() {

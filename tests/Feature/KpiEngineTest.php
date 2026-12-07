@@ -352,6 +352,29 @@ it('draws the sparkline as inline svg in place of the trend line, with the trend
         ->and($html)->not->toContain('text-overflow:ellipsis">+20 este mês</div>');
 });
 
+it('keys each tile by its card and its sparkline, so another space swaps the element instead of reusing it', function () {
+    $render = fn (array $tile): string => view('launchpad::pages.partials.tile', [
+        'item' => ['tile' => $tile, 'tileIndex' => 0],
+        'groupIndex' => 0,
+        'theme' => ['accent' => '#0a6ed1', 'tileW' => 176],
+        'tileW' => 176,
+        'tileWidth' => '100%',
+    ])->render();
+    $key = fn (string $html): ?string => preg_match('/wire:key="(lp-tile-[^"]+)"/', $html, $match) ? $match[1] : null;
+
+    $withSpark = $key($render(Tile::make('Transações')->kpi('120')->sparkline([1, 3, 2])->toArray()));
+    $otherSpark = $key($render(Tile::make('Transações')->kpi('120')->sparkline([4, 1, 5])->toArray()));
+    $plain = $key($render(Tile::make('Bairros')->toArray()));
+
+    // A morph that turned the sparkline tile into a plain one reconciled the old x-data
+    // into the new: `spark` went first and the `last` getter that reads it threw.
+    expect($withSpark)->not->toBeNull()
+        ->and($plain)->not->toBeNull()
+        ->and($withSpark)->not->toBe($plain)
+        ->and($withSpark)->not->toBe($otherSpark)
+        ->and($withSpark)->toBe($key($render(Tile::make('Transações')->kpi('120')->sparkline([1, 3, 2])->toArray())));
+});
+
 it('names the point under the mouse in place of the subtitle when the series is keyed by label', function () {
     $tile = Tile::make('Candidatos')
         ->subtitle('Recrutamento')
