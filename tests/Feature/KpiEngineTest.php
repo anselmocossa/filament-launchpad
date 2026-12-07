@@ -412,3 +412,24 @@ it('keeps a tile without a sparkline free of the point picker', function () {
     expect($html)->not->toContain('caption()')
         ->and($html)->not->toContain('keydown.left');
 });
+
+it('moves a worded badge under the title instead of cutting the title', function () {
+    $tile = Tile::make('Colaboradores')->subtitle('Gerir cadastro')->kpi('312')->badge('52 sem conta')->toArray();
+
+    $html = view('launchpad::pages.partials.tile', [
+        'item' => ['tile' => $tile, 'tileIndex' => 0],
+        'groupIndex' => 0,
+        'theme' => ['accent' => '#0a6ed1', 'tileW' => 176],
+        'tileW' => 176,
+        'tileWidth' => '100%',
+    ])->render();
+
+    // The title kept flex:1 (basis 0) beside a badge that never shrank, so a badge
+    // like "52 sem conta" took the room and cut "Colaboradores" mid-word. The row now
+    // wraps: the title asks for its own width and the badge goes to the next line
+    // when both do not fit, as wide as the tile.
+    expect($html)->toContain('display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;column-gap:8px;row-gap:4px')
+        ->and($html)->toContain('flex:1 1 auto;min-width:0;font-size:13.5px')
+        ->and($html)->toContain('flex:none;max-width:100%;font-size:10.5px')
+        ->and($html)->not->toContain('max-width:60%');
+});

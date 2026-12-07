@@ -70,10 +70,13 @@
                                  `position:absolute` with the title reserving a fixed
                                  `padding-right:26px` — enough for a two-character badge and
                                  nothing more, so any worded badge ("3 waiting on HR") printed
-                                 straight over the title. Here the title takes the leftover space
-                                 and truncates; the badge keeps its natural width. --}}
-                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-                                <div style="flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--lp-text);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ $tile['t'] }}</div>
+                                 straight over the title. The title then took only the room the
+                                 badge left (flex:1, basis 0) and a worded badge ("52 sem conta")
+                                 cut it mid-word. Now the row wraps: the title asks for its own
+                                 width and, when title and badge do not fit side by side, the
+                                 badge goes to the line below, as wide as the tile. --}}
+                            <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;column-gap:8px;row-gap:4px">
+                                <div style="flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:600;color:var(--lp-text);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ $tile['t'] }}</div>
                                 @if ($tile['badge'])
                                     @php
                                         // The default gray badge palette (from Tile::$badgeBg/$badgeColor)
@@ -83,7 +86,7 @@
                                         $badgeBg = $isDefaultGrayBadge ? 'var(--lp-badge-bg)' : $tile['badgeBg'];
                                         $badgeColor = $isDefaultGrayBadge ? 'var(--lp-badge-text)' : $tile['badgeColor'];
                                     @endphp
-                                    <span style="flex:none;max-width:60%;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:var(--lp-badge-radius, 999px);background:{{ $badgeBg }};color:{{ $badgeColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['badge'] }}</span>
+                                    <span style="flex:none;max-width:100%;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:var(--lp-badge-radius, 999px);background:{{ $badgeBg }};color:{{ $badgeColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ $tile['badge'] }}</span>
                                 @endif
                             </div>
                             <div style="font-size:11.5px;color:var(--lp-muted);margin-top:2px{{ $sparklineData ? ';font-variant-numeric:tabular-nums' : '' }}" @if ($sparklineData) x-text="caption()" aria-live="polite" @endif>{{ $tile['s'] }}</div>
