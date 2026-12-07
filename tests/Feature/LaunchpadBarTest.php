@@ -183,3 +183,11 @@ it('draws the spaces menu with the icon a panel or theme registers for launchpad
         ->assertSeeHtml('d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25H12"')
         ->assertDontSeeHtml('d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"');
 });
+
+it('tags the back button of the topbar for the help of the panel', function () {
+    $html = view('launchpad::hooks.back-button')->render();
+
+    expect($html)
+        ->toContain('fi-launchpad-back')
+        ->toMatch('/data-help="[a-z0-9_-]+\.launchpad\.topbar\.back"/');
+});

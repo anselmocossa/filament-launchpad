@@ -72,6 +72,7 @@
                     wire:click="selectSpace('{{ $space['id'] }}')"
                     class="fi-topbar-item-btn"
                     data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.topbar.space' }}"
+                    data-help-label="{{ __('launchpad::launchpad.nav.spaces') }}"
                 >
                     @if ($space['icon'] ?? null)
                         {{ \Filament\Support\generate_icon_html($space['icon'], attributes: (new \Illuminate\View\ComponentAttributeBag)->class(['fi-topbar-item-icon'])) }}

@@ -101,3 +101,12 @@ it('toggles from the page header button, naming the card after the tab title wit
 
     expect(LaunchpadBookmarks::isSaved((string) $user->getKey(), '/test/orders'))->toBeFalse();
 });
+
+it('tags the page header button for the help of the panel', function () {
+    homeComPagina();
+    actingAsLaunchpadAdmin();
+    Filament::setCurrentPanel(Filament::getPanel('test'));
+
+    Livewire::test(BookmarkButton::class, ['path' => '/test/orders'])
+        ->assertSeeHtml('data-help="test.launchpad.bookmark"');
+});

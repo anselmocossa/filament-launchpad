@@ -2,7 +2,14 @@
 
 All notable changes to `filament-launchpad` will be documented in this file, following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [1.24.3] - 2026-12-07
+## [1.25.0] - 2026-12-07
+
+### Added
+- The back button of the topbar carries `data-help="{panel}.launchpad.topbar.back"`, so the help of the panel can
+  point a dot or a tour step at it, as it already could at the spaces (`.launchpad.topbar.space`) and the groups of
+  the home page (`.launchpad.home.group`). The "Guardar no Início" button of a page header carries
+  `{panel}.launchpad.bookmark`. The spaces of the topbar name themselves "Spaces" in the help panel
+  (`data-help-label`), not after the first one.
 
 ### Fixed
 - No more console errors after picking another space on the launchpad page. A morph reused the element of a tile

@@ -6,6 +6,7 @@
         :icon="$saved ? 'heroicon-s-star' : 'heroicon-o-star'"
         size="sm"
         x-on:click="$wire.toggle(document.title)"
+        data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.bookmark' }}"
         wire:loading.attr="disabled"
     >
         {{ $saved ? __('launchpad::launchpad.bookmarks.in_home') : __('launchpad::launchpad.bookmarks.save') }}

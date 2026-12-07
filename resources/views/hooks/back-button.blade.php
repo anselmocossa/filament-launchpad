@@ -13,4 +13,5 @@
     label="{{ __('launchpad::launchpad.buttons.voltar') }}"
     x-on:click="document.querySelector('[data-launchpad-bar]') ? window.Livewire.dispatch('launchpad-back') : window.history.back()"
     class="fi-launchpad-back"
+    data-help="{{ (\Filament\Facades\Filament::getCurrentPanel()?->getId() ?? 'app').'.launchpad.topbar.back' }}"
 />
